@@ -30,7 +30,7 @@ is absent — run the ingest pipeline first (E11 / future driver).
 
 ## Run in Docker
 
-See [`deploy/Dockerfile.server`](../docker/Dockerfile.server). Multi-stage,
+See [`deploy/Dockerfile.server`](../../../deploy/Dockerfile.server). Multi-stage,
 non-root user (UID 1000), `tini` as PID 1 for signal forwarding, exposes
 port 7733. The full `docker-compose.yml` lands in E06_S05 with the
 security-hardening pass.

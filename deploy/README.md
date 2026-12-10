@@ -8,7 +8,7 @@ Two compose files ship today:
 
 - [`docker-compose.yml`](docker-compose.yml) — the **base server-only v0
   stack** (notebook-ops-hardening-m3). Builds
-  [`../docker/Dockerfile.server`](../docker/Dockerfile.server) and runs the MCP
+  [`Dockerfile.server`](Dockerfile.server) and runs the MCP
   server as non-root UID 1000, published on loopback only
   (`127.0.0.1:7733`). Run with:
   ```bash
