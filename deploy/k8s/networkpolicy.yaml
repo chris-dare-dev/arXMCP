@@ -1,25 +1,21 @@
-# arXMCP ingress restriction (k3s-rancher-deploy-m1).
+# Who may call the server: pods in the formal, lab and agents namespaces,
+# on TCP 7733, and nothing else.
 #
-# Default-deny ingress to the arxmcp server pod EXCEPT TCP/7733. Because the
-# server is reached via a NodePort, incoming traffic is masqueraded by
-# kube-proxy and its source is not a labelled pod — so this policy intentionally
-# allows TCP/7733 from any source and denies everything else to the pod. Egress
-# is intentionally UNRESTRICTED: the server must reach huggingface.co on first
-# run to download the BGE-M3 weights (~2.3 GB), and arXiv/OpenAlex/INSPIRE for
-# ingest — an egress lockdown would break the first-boot model download.
+# Dataset jobs may not. Paper text is for retrieval and held-out testing and
+# never becomes training data, so a lab pod that carries the label
+# platform/dataset-job (with any value) is refused. This side of the rule
+# only works if the lab's dataset jobs carry that label; the lab namespace
+# should also deny those jobs egress to the corpus namespace.
 #
-# ENFORCEMENT NOTE: k3s enforces NetworkPolicy out of the box via its EMBEDDED
-# kube-router network-policy controller (this is k3s-specific — plain upstream
-# Flannel does NOT enforce NetworkPolicy). VERIFY enforcement on the specific
-# Rancher Desktop k3s build at deploy time (`kubectl get pods -n kube-system`
-# should show kube-router, or netpol is a no-op). Regardless of CNI, the PRIMARY
-# defense for this single-node single-user cluster is the host-boundary 127.0.0.1
-# NodePort forward — the NetworkPolicy is defense-in-depth / intent.
+# Traffic from the pod's own node is always admitted by NetworkPolicy, which
+# covers kubelet probes and NodePort traffic from the host and the tailnet
+# (kube-proxy rewrites its source to the node). Enforcement needs a policy
+# controller: k3s ships one (kube-router); kind needs a recent kindnet.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: arxmcp-server-ingress
-  namespace: arxmcp
+  namespace: corpus
   labels:
     app.kubernetes.io/name: arxmcp
 spec:
@@ -30,6 +26,21 @@ spec:
   policyTypes:
     - Ingress
   ingress:
-    - ports:
+    - from:
+        - namespaceSelector:
+            matchExpressions:
+              - key: kubernetes.io/metadata.name
+                operator: In
+                values:
+                  - formal
+                  - agents
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: lab
+          podSelector:
+            matchExpressions:
+              - key: platform/dataset-job
+                operator: DoesNotExist
+      ports:
         - protocol: TCP
           port: 7733

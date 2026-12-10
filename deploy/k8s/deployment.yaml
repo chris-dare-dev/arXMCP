@@ -1,23 +1,16 @@
-# arXMCP server Deployment (k3s-rancher-deploy-m1).
-#
-# Single-replica Deployment (NOT a StatefulSet — no stable network identity is
-# needed; the corpus lives in the PVC, not in pod identity). Reuses the SAME
-# image built by deploy/Dockerfile.server (non-root UID 1000, tini PID 1,
-# EXPOSE 7733, CMD `python -m arxmcp.server.main`). Every securityContext / resource
-# field below mirrors the hardening already shipped in deploy/docker-compose.yml.
+# The arXMCP server: one replica of the image built from deploy/Dockerfile.server.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: arxmcp-server
-  namespace: arxmcp
+  namespace: corpus
   labels:
     app.kubernetes.io/name: arxmcp
     app.kubernetes.io/component: server
 spec:
   replicas: 1
-  # Recreate, NOT RollingUpdate: the PVC is ReadWriteOnce, so a second (new)
-  # pod could not attach the volume while the old pod still holds it — a rolling
-  # update would deadlock. Recreate tears the old pod down first.
+  # The data volume is ReadWriteOnce and the SQLite stores take one writer,
+  # so the old pod goes before the new one starts.
   strategy:
     type: Recreate
   selector:
@@ -30,14 +23,15 @@ spec:
         app.kubernetes.io/name: arxmcp
         app.kubernetes.io/component: server
     spec:
-      # The server makes NO Kubernetes API calls — do not mount the default
-      # ServiceAccount token. An unused, mounted API credential is standing
-      # blast radius on a process compromise (e.g. a hostile uploaded PDF in the
-      # parse path). This is the k8s-native analogue of Compose's cap_drop:[ALL].
+      # The server makes no Kubernetes API calls.
       automountServiceAccountToken: false
-      # Pod-level securityContext. fsGroup makes the kubelet chown the
-      # local-path PVC to GID 1000 on attach, so the non-root UID-1000 process
-      # can write /app/var/arxmcp (without it: PermissionError → CrashLoop).
+      # Kubernetes would otherwise inject <SERVICE>_SERVICE_HOST-style variables
+      # for every Service in the namespace. A Service named arxmcp-server yields
+      # ARXMCP_SERVER_*, and the server refuses to start on an unknown
+      # ARXMCP_* variable.
+      enableServiceLinks: false
+      # Long enough for the server's 30 s shutdown drain.
+      terminationGracePeriodSeconds: 45
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -47,72 +41,81 @@ spec:
           type: RuntimeDefault
       containers:
         - name: server
-          # Side-loaded into k3s' containerd (see scripts/load-image.sh). Pinned
-          # local tag — NEVER :latest (CLAUDE.md §4.7). imagePullPolicy:Never
-          # stops k8s from trying to pull a non-existent registry image.
-          image: arxmcp-server:dev
-          imagePullPolicy: Never
+          # Pushed to the node's local registry by scripts/push-image.sh. The
+          # overlay pins the tag that script prints; dev is only a placeholder.
+          image: localhost:5000/arxmcp-server:dev
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 7733
           envFrom:
             - configMapRef:
                 name: arxmcp-server-env
-          # Container-level securityContext — maps Compose's cap_drop:[ALL] +
-          # no-new-privileges + a read-only root filesystem. The only writable
-          # paths are the PVC (/app/var/arxmcp) and an emptyDir (/tmp) below.
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
             capabilities:
               drop:
                 - ALL
-          # Maps Compose's `mem_limit: 8g` / `cpus: 4.0`. The Rancher Desktop
-          # WSL2 VM must be given >= ~12 GB (%USERPROFILE%\.wslconfig) or BGE-M3
-          # + the reranker OOMKill.
+          # Measured on the bridgeland-stability corpus (38,031 chunks), 4 CPUs:
+          # ready in about 10 s from a cold page cache; after queries about
+          # 0.95 GiB of anonymous memory plus the memory-mapped BGE-M3 weights
+          # (2.2 GiB on disk, faulted in as queries touch them) and LanceDB
+          # pages. The request holds that warm set; the limit leaves room for
+          # the whole model plus index pages, and page cache above it is
+          # reclaimed rather than OOM-killed.
           resources:
             requests:
-              memory: "2Gi"
-              cpu: "1"
+              cpu: 500m
+              memory: 3Gi
             limits:
-              memory: "8Gi"
               cpu: "4"
-          # Probe mapping (src/arxmcp/server/health.py): /healthz = liveness (200 once the
-          # process responds), /readyz = readiness (200 ONLY once embedder +
-          # LanceDB + reranker are warm, else 503). The startupProbe gates BOTH
-          # liveness and readiness until /readyz is green, giving the first-run
-          # BGE-M3 download (~2.3 GB) a 10-minute window (60 * 10s) before
-          # liveness can restart the pod. startupProbe uses /readyz (NOT
-          # /healthz) on purpose: /healthz returns 200 in seconds and would not
-          # protect the long warm window.
+              memory: 4Gi
+          # The server checks the Host header on every route. Kubelet's
+          # default Host is the pod IP, which it rejects with 421, so each
+          # probe names loopback instead.
+          #
+          # /healthz answers once the process serves; /readyz only once the
+          # embedder and LanceDB are warm. The startup probe waits on /readyz
+          # for up to five minutes before liveness may restart the pod.
           startupProbe:
             httpGet:
               path: /readyz
               port: http
+              httpHeaders:
+                - name: Host
+                  value: "127.0.0.1:7733"
+            periodSeconds: 5
             failureThreshold: 60
-            periodSeconds: 10
           readinessProbe:
             httpGet:
               path: /readyz
               port: http
+              httpHeaders:
+                - name: Host
+                  value: "127.0.0.1:7733"
             periodSeconds: 15
             timeoutSeconds: 5
           livenessProbe:
             httpGet:
               path: /healthz
               port: http
+              httpHeaders:
+                - name: Host
+                  value: "127.0.0.1:7733"
             periodSeconds: 30
             timeoutSeconds: 5
+            failureThreshold: 3
           volumeMounts:
-            - name: var
+            - name: data
               mountPath: /app/var/arxmcp
             - name: tmp
               mountPath: /tmp
       volumes:
-        - name: var
+        - name: data
           persistentVolumeClaim:
-            claimName: arxmcp-var
-        # /tmp must be writable under readOnlyRootFilesystem:true (tini + Python
-        # temp files). emptyDir is ephemeral — correct for scratch space.
+            claimName: arxmcp-data
+        # The only other writable path under readOnlyRootFilesystem.
         - name: tmp
-          emptyDir: {}
+          emptyDir:
+            sizeLimit: 1Gi
