@@ -1,6 +1,6 @@
 # Changelog
 
-The notable changes to arXMCP. The format loosely follows
+The notable changes to corpus. The format loosely follows
 [Keep a Changelog](https://keepachangelog.com/), and the project adheres to
 [Semantic Versioning](https://semver.org/) (currently in the `0.x`
 pre-release line — see [docs/releasing.md](docs/releasing.md)).
@@ -9,9 +9,9 @@ Two layers live here:
 
 - **Releases** — versioned, dated sections (`## [x.y.z] — date`) and the
   rolling `## Unreleased` section above them. This is the layer that maps to
-  git tags and [GitHub Releases](https://github.com/chris-dare-dev/arXMCP/releases).
+  git tags and [GitHub Releases](https://github.com/chris-dare-dev/corpus/releases).
 - **Epic history** — the longer-form, epic-grain record (E01–E14) below the
-  releases, kept because arXMCP shipped its substrate epic-by-epic before
+  releases, kept because corpus shipped its substrate epic-by-epic before
   adopting tagged releases.
 
 Per-milestone detail is in
@@ -564,5 +564,5 @@ No git tags cut yet; `v0.1.0` is prepared (see
 [docs/releasing.md](docs/releasing.md)). Once releases exist, link each
 version section to its compare range, e.g.:
 
-- [Unreleased]: https://github.com/chris-dare-dev/arXMCP/compare/v0.1.0...HEAD
-- [0.1.0]: https://github.com/chris-dare-dev/arXMCP/releases/tag/v0.1.0
+- [Unreleased]: https://github.com/chris-dare-dev/corpus/compare/v0.1.0...HEAD
+- [0.1.0]: https://github.com/chris-dare-dev/corpus/releases/tag/v0.1.0

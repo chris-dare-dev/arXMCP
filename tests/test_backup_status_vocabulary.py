@@ -1,4 +1,4 @@
-"""The backup-status producer/consumer contract — chris-dare-dev/arXMCP#202 + #203.
+"""The backup-status producer/consumer contract — chris-dare-dev/corpus#202 + #203.
 
 #202: ``src/arxmcp/ops/cron/arxmcp-backup.sh`` emitted ``"success"`` and composites of
 the form ``backup_<phase>_forget_<phase>``, while ``src/arxmcp/server/health.py``
@@ -91,7 +91,7 @@ class TestSharedVocabulary:
         assert STATUS_LIB.is_file(), (
             "src/arxmcp/ops/cron/backup-status-lib.sh is the shell half of the shared "
             "vocabulary; without it the wrapper re-invents its own tokens, "
-            "which is arXMCP#202"
+            "which is corpus#202"
         )
 
     def test_shell_states_equal_python_emittable_states(self):
@@ -239,7 +239,7 @@ class TestRealShellOutputThroughHealthPy:
             )._value.get()
             assert unknown == 0.0, (
                 f"the wrapper emits {token!r} and the server classifies it as "
-                f"unknown — producer/consumer vocabulary drift (arXMCP#202)"
+                f"unknown — producer/consumer vocabulary drift (corpus#202)"
             )
             assert _active_states() == {token}, (
                 f"{token!r} must light exactly its own cell; "
@@ -327,7 +327,7 @@ class TestEveryEmittableStateIsConsumable:
 
 
 class TestFailedRunDoesNotAdvanceFreshness:
-    """chris-dare-dev/arXMCP#203 regression guards.
+    """chris-dare-dev/corpus#203 regression guards.
 
     ``finished_at`` is stamped by the wrapper on every run that reaches the
     end, success or not. The freshness gauge must move only on a state in
@@ -374,7 +374,7 @@ class TestFailedRunDoesNotAdvanceFreshness:
 
         assert BACKUP_LAST_SUCCESS_GAUGE._value.get() == good, (
             f"a {state!r} run advanced the last-success clock from the real "
-            "last good backup; the staleness alert is suppressed (arXMCP#203)"
+            "last good backup; the staleness alert is suppressed (corpus#203)"
         )
         assert _active_states() == {state}
 
@@ -624,7 +624,7 @@ class TestPriorLastSuccessShellFunction:
     def test_does_not_fall_back_to_finished_at_on_a_failed_sentinel(
         self, tmp_path
     ):
-        """arXMCP#203 from the producer side. The wrapper stamps finished_at
+        """corpus#203 from the producer side. The wrapper stamps finished_at
         on every run that reaches the end; treating a legacy failed sentinel's
         finished_at as a success would manufacture a last-good time that never
         existed."""

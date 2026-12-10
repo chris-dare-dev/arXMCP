@@ -1070,7 +1070,7 @@ def run_rollback_cli(
 
 def _cli(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="arXMCP 200K cutover activation (E11_S05).",
+        description="corpus 200K cutover activation (E11_S05).",
     )
     parser.add_argument(
         "--active-lancedb-path",

@@ -94,7 +94,7 @@ def main() -> int:
     args = parser.parse_args()
 
     print(
-        f"# arXMCP curate_seed: pulling {args.max_results} {args.category} "
+        f"# corpus curate_seed: pulling {args.max_results} {args.category} "
         f"candidates submitted >= {args.min_year}",
         file=sys.stderr,
     )

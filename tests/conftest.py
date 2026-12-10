@@ -1,4 +1,4 @@
-"""Shared pytest fixtures for the arXMCP test suite.
+"""Shared pytest fixtures for the corpus test suite.
 
 Closes F8 from the E04_S01 adversary critique: the
 ``_patched_store_paths`` fixture lived inside ``tests/test_store.py``

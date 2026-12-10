@@ -1,4 +1,4 @@
-"""arXMCP: a local-first MCP server over a research-mathematics arXiv corpus.
+"""corpus: a local-first MCP server over a research-mathematics arXiv corpus.
 
 The package is a handful of boxes. Each one imports only the boxes below it,
 which the import-linter contract in ``pyproject.toml`` enforces:

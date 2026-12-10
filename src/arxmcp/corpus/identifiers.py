@@ -214,7 +214,7 @@ def paper_id_source_kind(value: str) -> str | None:
     Lets a consumer separate two questions that
     :func:`is_valid_arxiv_paper_id` collapsed into one boolean — "is this
     malformed?" and "is this a kind I serve?". Conflating them is
-    ``chris-dare-dev/arXMCP#209``: three handlers gated on the arXiv-only
+    ``chris-dare-dev/corpus#209``: three handlers gated on the arXiv-only
     validator and raised ``ValueError("does not match the arXiv id
     format")`` at a ``textbook:`` id that ``search_papers`` had emitted
     moments earlier, reporting a well-formed identifier as malformed

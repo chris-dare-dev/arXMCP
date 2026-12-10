@@ -1,11 +1,11 @@
 # CLAUDE.md
 
-Rules for agents working in arXMCP. [`CREDO.md`](CREDO.md) states what the
+Rules for agents working in corpus. [`CREDO.md`](CREDO.md) states what the
 repository holds and refuses; where this file disagrees with it, the Credo
 wins. Guides, runbooks and design notes live in the
-[wiki](https://github.com/chris-dare-dev/arXMCP/wiki), not here.
+[wiki](https://github.com/chris-dare-dev/corpus/wiki), not here.
 
-## What arXMCP is
+## What corpus is
 
 A local-first MCP server that exposes a research-mathematics arXiv corpus to
 multi-agent Claude pipelines (sketcher → autoformalizer → tactician → fixer).

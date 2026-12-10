@@ -2,15 +2,15 @@
 # The long-running MCP server. The backup, cutover, restore and drift
 # procedures stop and start this unit by name, so it ships with the
 # others even though the server can also run from `make up`.
-Description=arXMCP MCP server (loopback Streamable HTTP on 127.0.0.1:7733)
-Documentation=https://github.com/chris-dare-dev/arXMCP/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/docs/ops/cutover-runbook.md
+Description=corpus MCP server (loopback Streamable HTTP on 127.0.0.1:7733)
+Documentation=https://github.com/chris-dare-dev/corpus/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/docs/ops/cutover-runbook.md
 After=network.target
 
 [Service]
 Type=simple
 # Operator MUST substitute these placeholders before enabling:
 #   - Replace `/opt/arxmcp` everywhere below (WorkingDirectory,
-#     ExecStart, ReadWritePaths) with the arXMCP checkout path; the
+#     ExecStart, ReadWritePaths) with the corpus checkout path; the
 #     checkout's `.venv` must exist (`uv sync --locked`).
 #   - Replace `arxmcp` in User/Group with the system user that
 #     owns the repo + var/arxmcp tree.

@@ -78,7 +78,7 @@ def _write_recent_backup(ops_dir: Path) -> None:
     (ops_dir / "backup-status.json").write_text(
         json.dumps({
             "finished_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            # arXMCP#202: "success" was never a token any consumer knew.
+            # corpus#202: "success" was never a token any consumer knew.
             # The shared vocabulary lives in src/arxmcp/server/backup_status.py.
             "status": BACKUP_STATE_OK,
         }),
@@ -183,7 +183,7 @@ class TestComputeHealthStatus:
         assert report["checks"]["backup:time"][0]["status"] == "warn"
 
     def test_warn_when_recent_backup_run_failed(self, tmp_path):
-        """chris-dare-dev/arXMCP#203 — the wrapper stamps ``finished_at``
+        """chris-dare-dev/corpus#203 — the wrapper stamps ``finished_at``
         on every run that reaches the end, success or not. A fresh
         timestamp from a FAILED run must not read as a healthy backup;
         pre-fix this check trusted the timestamp alone and reported pass.
@@ -251,7 +251,7 @@ class TestComputeHealthStatus:
                 fixed_now - age_seconds, UTC
             ).strftime("%Y-%m-%dT%H:%M:%SZ")
             (ops / "backup-status.json").write_text(
-                # The status must be a real success, or the arXMCP#203 gate
+                # The status must be a real success, or the corpus#203 gate
                 # below warns for that reason instead of the age boundary
                 # this test is pinning.
                 json.dumps({"finished_at": ts, "status": BACKUP_STATE_OK}),

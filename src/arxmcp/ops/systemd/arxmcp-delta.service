@@ -5,8 +5,8 @@
 # `uv run python -m arxmcp.ingest.oai_delta`.
 #
 # Pairs with arxmcp-delta.timer for nightly scheduling at 02:00.
-Description=arXMCP OAI-PMH delta loop (nightly arXiv corpus refresh)
-Documentation=https://github.com/chris-dare-dev/arXMCP/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/docs/ops/delta-loop.md
+Description=corpus OAI-PMH delta loop (nightly arXiv corpus refresh)
+Documentation=https://github.com/chris-dare-dev/corpus/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/docs/ops/delta-loop.md
 Wants=network-online.target
 After=network-online.target
 
@@ -14,7 +14,7 @@ After=network-online.target
 Type=oneshot
 # Operator MUST substitute these placeholders before enabling:
 #   - Replace `/opt/arxmcp` everywhere below (WorkingDirectory,
-#     ExecStart, ReadWritePaths) with the arXMCP checkout path.
+#     ExecStart, ReadWritePaths) with the corpus checkout path.
 #   - Replace `arxmcp` in User/Group with the system user that
 #     owns the repo + var/arxmcp tree.
 # Missing one of these substitutions will fail at first

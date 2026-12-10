@@ -1,4 +1,4 @@
-# arXMCP Prometheus alerting rules (E14_S05).
+# corpus Prometheus alerting rules (E14_S05).
 #
 # Install:
 #   1. Mount this file into the operator's Prometheus deployment
@@ -28,7 +28,7 @@ groups:
           severity: critical
           component: storage
         annotations:
-          summary: "arXMCP free disk space < 10 GB"
+          summary: "corpus server free disk space < 10 GB"
           description: |
             arxmcp_disk_free_bytes is below the 10 GB threshold on
             path {{ $labels.path }}. Ingestion is auto-paused via
@@ -48,7 +48,7 @@ groups:
           severity: warning
           component: server
         annotations:
-          summary: "arXMCP running degraded ({{ $labels.reason }})"
+          summary: "corpus server running degraded ({{ $labels.reason }})"
           description: |
             The server is serving requests via a fallback path
             (reason={{ $labels.reason }}). Investigate and
@@ -73,7 +73,7 @@ groups:
             log for arxmcp-backup.service.
           runbook_url: "https://github.com/chris-dare-dev/arXMCP/blob/main/docs/ops/backup-restore.md"
 
-      # Backup outcome. chris-dare-dev/arXMCP#203 — before these rules
+      # Backup outcome. chris-dare-dev/corpus#203 — before these rules
       # the ONLY backup alert was ArXMCPBackupStale above, which reads
       # the freshness gauge. Nothing anywhere referenced
       # arxmcp_backup_status, so the state cells were emitted and never
@@ -123,7 +123,7 @@ groups:
 
       # Producer/consumer vocabulary drift tripwire. The `unknown` cell
       # lights up only when the wrapper writes a status token the server
-      # does not recognise — i.e. a regression of arXMCP#202 itself,
+      # does not recognise — i.e. a regression of corpus#202 itself,
       # where the emitted vocabulary and the consumed enum were
       # disjoint and every backup, including a perfect one, classified
       # as unknown. Also fires on a corrupted sentinel.
@@ -201,7 +201,7 @@ groups:
           severity: critical
           component: corpus
         annotations:
-          summary: "arXMCP corpus count_rows() failed at startup"
+          summary: "corpus server count_rows() failed at startup"
           description: |
             arxmcp_corpus_chunk_count_actual has reported -1
             (count_rows() raised at startup) for 10 minutes.
@@ -231,7 +231,7 @@ groups:
           severity: warning
           component: corpus
         annotations:
-          summary: "arXMCP HNSW ANN index has unindexed rows"
+          summary: "corpus server HNSW ANN index has unindexed rows"
           description: |
             arxmcp_corpus_unindexed_rows = {{ $value }} (>0)
             for 1 hour. One or more rows were committed to the

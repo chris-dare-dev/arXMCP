@@ -2846,7 +2846,7 @@ mod tests {
         // The guard that keeps this safe. A snapshot entry whose start time
         // no longer matches is a DIFFERENT process wearing a recycled number,
         // and signalling it would kill something of the operator's that has
-        // nothing to do with arXMCP.
+        // nothing to do with corpus.
         let mut victim = bystander("30");
         let stale = Descendant {
             pid: victim.id(),

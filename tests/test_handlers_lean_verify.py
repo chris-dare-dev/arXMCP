@@ -2496,7 +2496,7 @@ class TestDeclarationNameExtraction:
 
 
 class TestPrefixedDeclarationSites:
-    """arXMCP#382 — a declaration behind an unrecognised same-line prefix.
+    """corpus#382 — a declaration behind an unrecognised same-line prefix.
 
     ``_DECL_SITE_RE`` anchors the keyword at the start of the line, so ANY
     unrecognised token in front of it made the declaration invisible rather
@@ -2842,7 +2842,7 @@ class TestPrefixedDeclarationSites:
 
 
 class TestMultipleDeclarationsOnOnePhysicalLine:
-    """arXMCP#382 round 2 — Lean reads COMMANDS, this parser reads LINES.
+    """corpus#382 round 2 — Lean reads COMMANDS, this parser reads LINES.
 
     Lean 4 is whitespace-insensitive at the command level: the term parser
     stops at a command keyword, so one physical line can carry any number of
@@ -2961,7 +2961,7 @@ class TestMultipleDeclarationsOnOnePhysicalLine:
     # --- the round-trip, which is where the defect was observable ---
 
     def test_same_line_axiom_does_not_reach_the_wire_as_clean(self):
-        """arXMCP#382 round 2, end-to-end. `#print axioms` is issued for
+        """corpus#382 round 2, end-to-end. `#print axioms` is issued for
         `harmless` only and comes back clean; the envelope must still refuse
         to report a clean trust record, because `evil` was never asked about.
         """
@@ -3162,7 +3162,7 @@ class TestAxiomHygieneOnTheWire:
         assert result["axiom_audit"]["disallowed_axioms"] == ["sorryAx"]
 
     def test_prefixed_declaration_does_not_reach_the_wire_as_clean(self):
-        """arXMCP#382 end-to-end. Every name the tool DID ask about comes back
+        """corpus#382 end-to-end. Every name the tool DID ask about comes back
         clean, but `deriving instance` was never asked about — the envelope
         must not report a clean trust record.
 
@@ -3218,7 +3218,7 @@ class TestAxiomHygieneOnTheWire:
 class TestAdversarialDeclarationShapes:
     """derived-alg-geo-lean #731 — the rows the planned suite left uncovered.
 
-    The fail-open is closed (#184, arXMCP ``99c856b``) and
+    The fail-open is closed (#184, corpus ``99c856b``) and
     ``_DECL_KEYWORD_SCAN_RE`` is fail-safe by construction: an unnameable site
     is counted with no extractable name, so over-counting can only move
     ``complete`` True -> False. That bounds the damage from a shape the parser

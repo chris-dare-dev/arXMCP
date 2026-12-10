@@ -838,7 +838,7 @@ def create_app(config: Config | None = None) -> FastAPI:
     # "Must run locally in Docker"; server binds to 127.0.0.1 per
     # ``src/arxmcp/settings/config.py::reject_non_loopback``) but is a memory-
     # pressure regression vs the pre-m4 10 MB middleware envelope.
-    # If arXMCP ever runs in a networked deployment, the per-kind cap
+    # If the corpus server ever runs in a networked deployment, the per-kind cap
     # should be moved into ``RequestBodySizeLimitMiddleware`` (e.g.
     # via a callable in ``prefix_caps`` that resolves the cap from
     # request scope) so rejection fires before the body is buffered.
@@ -982,7 +982,7 @@ def create_app(config: Config | None = None) -> FastAPI:
     try:
         from mcp.server.fastmcp import FastMCP
 
-        from arxmcp.server._mcp_mount import mount_mcp
+        from arxmcp.server._mcp_mount import mcp_transport_security, mount_mcp
         from arxmcp.server.mcp_instructions import ARXMCP_INSTRUCTIONS
         from arxmcp.server.mcp_resources import register_resources
         from arxmcp.server.tools import register_all as register_all_tools
@@ -997,7 +997,12 @@ def create_app(config: Config | None = None) -> FastAPI:
         # it leaves tools/list + BP1 byte-identical (spike-1; pinned by
         # tests/test_mcp_instructions.py).
         mcp_server = FastMCP(
-            "arxmcp", json_response=True, instructions=ARXMCP_INSTRUCTIONS
+            "arxmcp",
+            json_response=True,
+            instructions=ARXMCP_INSTRUCTIONS,
+            transport_security=mcp_transport_security(
+                cfg.allowed_hosts, cfg.allowed_origins
+            ),
         )
         # E06_S03: tools MUST be registered BEFORE mount_mcp because
         # streamable_http_app() snapshots the registered tools at

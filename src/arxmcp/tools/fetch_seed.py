@@ -199,7 +199,7 @@ def process_paper(paper_id: str) -> Outcome:
 def write_log(log_path: Path, outcomes: list[Outcome], total_elapsed: float) -> None:
     log_path.parent.mkdir(parents=True, exist_ok=True)
     lines = [
-        f"# arXMCP seed corpus fetch — {len(outcomes)} papers",
+        f"# corpus: seed corpus fetch — {len(outcomes)} papers",
         f"# total_wall_clock_seconds={total_elapsed:.1f}",
         f"# successes={sum(1 for o in outcomes if o.success)}",
         f"# failures={sum(1 for o in outcomes if not o.success)}",

@@ -83,10 +83,11 @@ logger = logging.getLogger(__name__)
 #: every existing row; the route layer is the validation authority.
 #:
 #: v5→v6 is the contract-v1 ADDITIVE migration adding ``formal_releases``
-#: — arXMCP's PIN to a topic repo's released formalization (ADR-0004:
-#: arXMCP holds no registry, only a pin to one, and re-serves its
-#: records verbatim). Written by ``tools/formal_release_pin.py``, read
-#: by the ``arxmcp://formal/*`` resources. derived-alg-geo-lean #174.
+#: — the corpus server's PIN to a topic repo's released formalization
+#: (ADR-0004: the corpus server holds no registry, only a pin to one, and
+#: re-serves its records verbatim). Written by
+#: ``tools/formal_release_pin.py``, read by the ``arxmcp://formal/*``
+#: resources. derived-alg-geo-lean #174.
 #:
 #: v6→v7 drops ``formal_releases`` again: the release pin and the formal
 #: resources were removed. Its rows were never user-authored state, since
@@ -316,9 +317,9 @@ def open_notebooks_db(db_path: Path) -> sqlite3.Connection:
             "description TEXT NOT NULL DEFAULT ''",
         )
     # v5 -> v6: contract-v1 ADDITIVE migration.
-    # ``formal_releases`` is arXMCP's PIN to a topic repo's
-    # released formalization. ADR-0004: arXMCP hosts no
-    # registry -- it holds a pin to one and re-serves its
+    # ``formal_releases`` is the corpus server's PIN to a topic
+    # repo's released formalization. ADR-0004: the corpus server
+    # hosts no registry -- it holds a pin to one and re-serves its
     # records verbatim, and it may DOWNGRADE a trust axis from
     # its own fresher resolution while having no code path that
     # raises one.

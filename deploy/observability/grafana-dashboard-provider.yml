@@ -1,4 +1,4 @@
-# Grafana provisioning — dashboards provider block for the arXMCP
+# Grafana provisioning — dashboards provider block for the corpus
 # dashboard.
 #
 # Mount at /etc/grafana/provisioning/dashboards/arxmcp.yml inside
@@ -16,7 +16,7 @@ apiVersion: 1
 providers:
   - name: arxmcp
     orgId: 1
-    folder: arXMCP
+    folder: corpus
     folderUid: arxmcp
     type: file
     disableDeletion: false

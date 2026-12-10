@@ -492,9 +492,9 @@ class TestNoForkPolicy:
     """
 
     def test_pdfid_module_is_small(self) -> None:
-        """A fresh implementation in arXMCP style is ≤ 200 LOC.
+        """A fresh implementation in the corpus code style is ≤ 200 LOC.
         Didier Stevens' original pdfid is ~1500 LOC (CLI + XML output
-        + ZIP-aware reading + many features arXMCP doesn't need).
+        + ZIP-aware reading + many features corpus doesn't need).
         A file >300 LOC would be suspect.
         """
         from pathlib import Path

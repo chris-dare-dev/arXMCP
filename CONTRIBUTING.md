@@ -1,6 +1,6 @@
-# Contributing to arXMCP
+# Contributing to corpus
 
-Thanks for your interest. arXMCP is a single-maintainer research project (see
+Thanks for your interest. This is a single-maintainer research project (see
 [OWNERS.md](OWNERS.md)) — most work is done by the maintainer with Claude
 agents. External contributions are welcome;
 this guide explains how the repo works so a change has the best chance of
@@ -35,7 +35,7 @@ make test               # ruff + pytest — must pass
 ```
 
 Python ≥ 3.11. Optional system dependencies (LaTeXML, MinerU, Lean, restic)
-are listed in the [archived install guide](https://github.com/chris-dare-dev/arXMCP/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/docs/install.md)
+are listed in the [archived install guide](https://github.com/chris-dare-dev/corpus/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/docs/install.md)
 until it moves to the wiki.
 
 ## Coding conventions

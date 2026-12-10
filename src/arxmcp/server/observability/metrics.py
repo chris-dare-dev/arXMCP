@@ -206,7 +206,7 @@ def _reset_metric_child(child: object) -> None:
 # E14_S05 — failure-mode + disk-full gauges + hosted-embed fallback counter
 # ---------------------------------------------------------------------------
 
-#: Free bytes on the arXMCP data filesystem. Refreshed at scrape
+#: Free bytes on the corpus data filesystem. Refreshed at scrape
 #: time by ``arxmcp.server.health.refresh_metrics_from_singleton_state``
 #: via ``shutil.disk_usage(config.data_dir)``. Used by the
 #: ``ArXMCPDiskFull`` Prometheus alert (E14_S05 D4 + D7) and as the

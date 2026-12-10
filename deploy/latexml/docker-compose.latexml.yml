@@ -1,4 +1,4 @@
-# arXMCP — standalone Docker config for the LaTeXML service (E13_S03).
+# corpus — standalone Docker config for the LaTeXML service (E13_S03).
 #
 # This file is a DOCUMENTATION ARTIFACT documenting the intended
 # isolation settings for the LaTeXML subprocess when it runs in
@@ -21,7 +21,7 @@
 
 services:
   latexml:
-    # Image: arXMCP-owned LaTeXML container. Pinned by digest in
+    # Image: corpus-owned LaTeXML container. Pinned by digest in
     # production; pinned by version tag here for documentation.
     # E11 (scale cutover) will publish the actual image with a
     # pinned SHA256.

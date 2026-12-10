@@ -1,47 +1,37 @@
-# arXMCP server environment (k3s-rancher-deploy-m1).
+# Server environment.
 #
-# Mirrors the `environment:` block of deploy/docker-compose.yml. Every ARXMCP_*
-# key here MUST be a declared field in src/arxmcp/settings/config.py — the server's
-# pydantic-settings model uses env_prefix="ARXMCP_" + extra="forbid", so an
-# UNKNOWN ARXMCP_* var crashes the pod at startup (ValidationError). The static
-# test tests/test_k8s_manifests.py asserts this cross-check.
+# Every ARXMCP_* key must be a Config field in src/arxmcp/settings/config.py:
+# the server refuses to start on an unknown ARXMCP_* variable.
+# tests/test_k8s_manifests.py checks the keys against Config.
+#
+# The overlay that deploys this base chooses what to serve, for example
+# ARXMCP_NOTEBOOK=<slug>. Without it the server boots in bootstrap mode and
+# every tool answers no_notebook_selected.
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: arxmcp-server-env
-  namespace: arxmcp
+  name: corpus-server-env
+  namespace: corpus
   labels:
-    app.kubernetes.io/name: arxmcp
+    app.kubernetes.io/name: corpus
 data:
-  # --- Server bind (verbatim rationale from deploy/docker-compose.yml) ---
-  # 0.0.0.0 is correct INSIDE the cluster — kube-proxy / the Service forwards to
-  # the pod's 0.0.0.0 listener. The "localhost-only" defense lives at the HOST
-  # boundary: Rancher Desktop forwards the NodePort to 127.0.0.1 (non-admin
-  # install). The server's config validator (src/arxmcp/settings/config.py::
-  # reject_non_loopback_bind) REJECTS a non-loopback bind at parse time UNLESS
-  # ARXMCP_UNSAFE_NETWORK_BIND=1 — so BOTH vars are required, or the pod
-  # CrashLoopBackOffs at startup. A WARN log about the non-loopback bind is
-  # expected.
+  # The pod must listen on its own address for the Service to reach it, and
+  # the server refuses a non-loopback bind unless the second flag is set.
   ARXMCP_BIND_HOST: "0.0.0.0"
   ARXMCP_UNSAFE_NETWORK_BIND: "1"
-  # BOOTSTRAP_MODE: boot with an EMPTY default corpus and serve per-notebook
-  # corpora (mirrors `make up-wizard` and the compose default). Without it the
-  # server refuses to start (CorpusNotIngestedError) on an empty PVC. Remove
-  # once a default corpus is ingested into the PVC at index/lancedb/.
+  # Boot even when no corpus has been ingested yet; ignored once one exists.
   ARXMCP_BOOTSTRAP_MODE: "1"
-  # --- HuggingFace cache redirect (NOT ARXMCP_-prefixed → server config ignores
-  # these; they are plain process env consumed by transformers/sentence-
-  # transformers). REQUIRED because the pod runs readOnlyRootFilesystem:true:
-  # the default cache at /home/arxmcp/.cache/huggingface is unwritable, so the
-  # first-run BGE-M3 download (~2.3 GB) would crash with
-  # "OSError: [Errno 30] Read-only file system". Pinning it onto the PVC also
-  # means the weights survive pod restarts (an emptyDir re-downloads each time).
+  # Host header values accepted besides loopback: the Service's DNS names,
+  # which is how clients in other namespaces call it. They open /mcp as well
+  # as the health and metrics routes. Clients on the host use loopback, which
+  # is always accepted. A name the cluster adds later goes here too.
+  ARXMCP_ALLOWED_HOSTS: '["corpus-server","corpus-server.corpus","corpus-server.corpus.svc","corpus-server.corpus.svc.cluster.local"]'
+  # BGE-M3 is read from the data volume and never downloaded: the volume is
+  # seeded with hf-cache/hub/models--BAAI--bge-m3 at the pinned commit, and a
+  # missing model fails startup instead of pulling 2.3 GB from the network.
   HF_HOME: "/app/var/arxmcp/hf-cache"
-  TRANSFORMERS_CACHE: "/app/var/arxmcp/hf-cache"
-  # readOnlyRootFilesystem hardening BEYOND HuggingFace: HOME=/home/arxmcp is on
-  # the read-only root FS, so ANY non-HF library that writes under ~/.cache or
-  # ~/.config (fontconfig, matplotlib, torch hub) would crash with EROFS. Point
-  # the XDG cache at the PVC and matplotlib's config at the writable /tmp
-  # emptyDir. Both are non-ARXMCP_-prefixed → ignored by src/arxmcp/settings/config.py.
+  HF_HUB_OFFLINE: "1"
+  # The root filesystem is read-only, so library caches under $HOME would
+  # fail with EROFS. Send them to the data volume and to the /tmp emptyDir.
   XDG_CACHE_HOME: "/app/var/arxmcp/.cache"
   MPLCONFIGDIR: "/tmp/mpl"

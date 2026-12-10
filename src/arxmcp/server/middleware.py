@@ -485,7 +485,7 @@ class OriginValidationMiddleware:
         # E13_S05: check the operator-configured extra allow-list
         # AFTER the loopback floor. Both sets accept the same
         # request; this lets ARXMCP_ALLOWED_ORIGINS add browser-
-        # facing companion tools (e.g. an arXMCP dashboard) without
+        # facing companion tools (e.g. a corpus dashboard) without
         # weakening the default deny.
         if self._extra_allowed and origin_str.strip().rstrip("/").lower() in self._extra_allowed:
             await self.app(scope, receive, send)

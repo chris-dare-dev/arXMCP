@@ -1,4 +1,4 @@
-"""The four tools admit one identifier domain — chris-dare-dev/arXMCP#209.
+"""The four tools admit one identifier domain — chris-dare-dev/corpus#209.
 
 ``search_papers`` validates with ``is_valid_paper_id`` (the union) and so
 emits ``textbook:<slug>`` paper_ids. ``get_paper``, ``get_definitions`` and
@@ -64,7 +64,7 @@ class TestOneIdentifierDomain:
         assert supported is not None, (
             f"{tool_name} must declare SUPPORTED_SOURCE_KINDS so its domain "
             "is a stated fact rather than an implicit consequence of which "
-            "validator it happened to import (arXMCP#209)"
+            "validator it happened to import (corpus#209)"
         )
         assert isinstance(supported, frozenset)
 
@@ -101,7 +101,7 @@ class TestOneIdentifierDomain:
                 offenders.append(tool_name)
         assert not offenders, (
             f"{offenders} gate on the arXiv-only validator again; they must "
-            "admit the union and abstain per source kind (arXMCP#209)"
+            "admit the union and abstain per source kind (corpus#209)"
         )
 
     def test_search_papers_still_emits_the_union(self):

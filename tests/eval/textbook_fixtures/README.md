@@ -5,7 +5,7 @@ pdf-ingest-2026, CAND-14).
 
 **Purpose:** ground-truth corpus for measuring math-formula extraction
 fidelity (CDM F1) across the four textbook typesetting classes we
-expect PDF parsers to encounter in arXMCP's textbook ingest path.
+expect PDF parsers to encounter in the corpus textbook ingest path.
 
 ---
 

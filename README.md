@@ -1,20 +1,23 @@
-# arXMCP
+# corpus
 
 [![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13-blue.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![MCP spec](https://img.shields.io/badge/MCP-2025--06--18-blueviolet.svg)](https://modelcontextprotocol.io/specification/2025-06-18)
 [![Lint: ruff](https://img.shields.io/badge/lint-ruff-261230.svg)](https://github.com/astral-sh/ruff)
 [![Status](https://img.shields.io/badge/status-pre--release-orange.svg)](CHANGES.md)
-[![Release](https://img.shields.io/github/v/release/chris-dare-dev/arXMCP?display_name=tag&sort=semver)](https://github.com/chris-dare-dev/arXMCP/releases)
-[![Downloads](https://img.shields.io/github/downloads/chris-dare-dev/arXMCP/total.svg)](https://github.com/chris-dare-dev/arXMCP/releases)
-[![Last commit](https://img.shields.io/github/last-commit/chris-dare-dev/arXMCP.svg)](https://github.com/chris-dare-dev/arXMCP/commits)
+[![Release](https://img.shields.io/github/v/release/chris-dare-dev/corpus?display_name=tag&sort=semver)](https://github.com/chris-dare-dev/corpus/releases)
+[![Downloads](https://img.shields.io/github/downloads/chris-dare-dev/corpus/total.svg)](https://github.com/chris-dare-dev/corpus/releases)
+[![Last commit](https://img.shields.io/github/last-commit/chris-dare-dev/corpus.svg)](https://github.com/chris-dare-dev/corpus/commits)
 
 A local-first [Model Context Protocol (MCP)](https://modelcontextprotocol.io/specification/2025-06-18)
 server that exposes a research-mathematics arXiv corpus to multi-agent Claude
-pipelines. arXMCP is the substrate a Claude **sketcher → autoformalizer →
-tactician → fixer** workflow shares — every sub-agent uses the same MCP
-endpoint to fetch grounded context (theorem statements, proofs, lemma
-references, citation neighborhoods) from a single, version-pinned corpus.
+pipelines. The corpus server is the substrate a Claude **sketcher →
+autoformalizer → tactician → fixer** workflow shares — every sub-agent uses
+the same MCP endpoint to fetch grounded context (theorem statements, proofs,
+lemma references, citation neighborhoods) from a single, version-pinned
+corpus.
+
+The repository was called arXMCP until 2026-12-09; its MCP server, Python package and commands keep the name `arxmcp`.
 
 **Target arXiv categories:** `math.AG`, `math.NT`, `math-ph`, `hep-th`.
 
@@ -70,8 +73,8 @@ the server with `python -m arxmcp.server.main` from the activated venv.
 ## Documentation
 
 Install, usage, API and operations guides are moving to the
-[wiki](https://github.com/chris-dare-dev/arXMCP/wiki). Until a page lands
-there, its last version is in the [archived tree](https://github.com/chris-dare-dev/arXMCP/tree/433ba41ba8710be74d6f99c627dce7d3b5383fca/docs).
+[wiki](https://github.com/chris-dare-dev/corpus/wiki). Until a page lands
+there, its last version is in the [archived tree](https://github.com/chris-dare-dev/corpus/tree/433ba41ba8710be74d6f99c627dce7d3b5383fca/docs).
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md) ·
 Security: [SECURITY.md](SECURITY.md) ·
@@ -80,7 +83,7 @@ Changes: [CHANGES.md](CHANGES.md).
 ## Repo layout
 
 ```
-arXMCP/
+corpus/
 ├── server/     long-running MCP server (FastAPI + Streamable HTTP; indices + caches + /ui/ console)
 ├── ingest/     corpus pipeline (chunker, embedder, BM25, citation-graph ingest)
 ├── shim/       stateless stdio↔HTTP bridge registered in Claude Code's ~/.claude.json

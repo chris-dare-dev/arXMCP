@@ -420,7 +420,7 @@ def build_relocated_child_environment(
     platform cache locations.  Inheriting any of those makes a relocation
     check capable of passing while importing or writing outside its sandbox.
     Keep ordinary process settings (``PATH``, certificate locations, locale),
-    remove every Python/loader/arXMCP influence, then reconstruct the complete
+    remove every Python/loader/corpus influence, then reconstruct the complete
     writable environment beneath ``data_dir``.
     """
     source = os.environ if environ is None else environ

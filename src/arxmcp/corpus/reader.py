@@ -186,11 +186,11 @@ def _trim_vendored_paths(message: str) -> str:
     """Drop the crates.io build-machine path from a LanceDB error (issue #476).
 
     pyo3 concatenates the Rust source location into its error string, so
-    arXMCP's own operator-facing message ended with
+    the corpus server's own operator-facing message ended with
     ``/Users/runner/.cargo/registry/src/.../lance-file-4.0.0/src/reader.rs:471:24``.
     Not a leak of anything sensitive — it is a CI machine's path, not this
     one's — but it buries the actionable half of the message and makes the log
-    read as an arXMCP bug in a vendored file.
+    read as a corpus bug in a vendored file.
 
     Conservative: only strips a trailing ``, /…/.cargo/registry/…`` clause,
     which is the shape pyo3 appends. Anything it does not recognise is passed

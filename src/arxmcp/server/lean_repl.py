@@ -242,7 +242,7 @@ class LeanRepl:
         # limit at RLIM_INFINITY). The condition below is too loose:
         # on Darwin it passes and the child crashes with ValueError
         # between fork() and exec(). Follow-up audit tracked at
-        # https://github.com/chris-dare-dev/arXMCP/issues/7.
+        # https://github.com/chris-dare-dev/corpus/issues/7.
         spawn_kwargs: dict[str, Any] = {}
         if (
             rlimit_as_bytes

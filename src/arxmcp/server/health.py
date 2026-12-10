@@ -77,7 +77,7 @@ _EVAL_REPORTS_DIR: str = "eval-reports"
 
 #: Backup label cells, sourced from the SHARED producer/consumer
 #: vocabulary in :mod:`arxmcp.server.backup_status` — see that module for why
-#: this must not be re-declared locally (``chris-dare-dev/arXMCP#202``:
+#: this must not be re-declared locally (``chris-dare-dev/corpus#202``:
 #: the local literal drifted disjoint from what the wrapper emitted, so
 #: every backup classified as ``unknown``). Used by
 #: :func:`refresh_sentinel_metrics` to zero-out the inactive states so
@@ -98,7 +98,7 @@ def _last_success_stamp(
     (``arxmcp_backup_last_success_timestamp_seconds``) and
     :func:`compute_health_status` (the ``backup:time`` check) — so the two
     can never disagree about when the last good backup happened. That
-    divergence is the shape ``chris-dare-dev/arXMCP#203`` took.
+    divergence is the shape ``chris-dare-dev/corpus#203`` took.
 
     Resolution order:
 
@@ -574,7 +574,7 @@ async def compute_health_status(
     # backup-status.json carries both ``status`` (overall run outcome) and
     # ``backup_status`` (backup phase) keys.
     #
-    # chris-dare-dev/arXMCP#203 — recency is gated on ``status`` FIRST. This
+    # chris-dare-dev/corpus#203 — recency is gated on ``status`` FIRST. This
     # check used to trust ``finished_at`` on its own, and the wrapper stamps
     # that field on every run that reaches the end, success or not. So a run
     # of failing backups kept ``backup:time`` reporting pass, exactly like
@@ -611,7 +611,7 @@ async def compute_health_status(
             )
 
         if backup_state is not None and not advances_freshness(backup_state):
-            # chris-dare-dev/arXMCP#203 — the latest run did not succeed, so
+            # chris-dare-dev/corpus#203 — the latest run did not succeed, so
             # warn no matter how fresh the last GOOD backup is. What changed
             # with the carried field is only what we can SAY about it: the
             # true last-good timestamp instead of nothing.
@@ -910,7 +910,7 @@ def refresh_sentinel_metrics(ops_dir: Path) -> None:
             # has always guarded this way for the /status consumer; the
             # two readers now agree on what an unusable sentinel is.
             if isinstance(payload, dict):
-                # chris-dare-dev/arXMCP#203 — CLASSIFY THE RUN FIRST, then
+                # chris-dare-dev/corpus#203 — CLASSIFY THE RUN FIRST, then
                 # decide whether it may touch the freshness clock. This
                 # block used to set BACKUP_LAST_SUCCESS_GAUGE from
                 # ``finished_at`` BEFORE inspecting ``status`` at all, so a

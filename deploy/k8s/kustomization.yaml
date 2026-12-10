@@ -1,0 +1,15 @@
+# The corpus server's base, for the corpus namespace. The cluster creates that
+# namespace and closes it by default; this base opens only what the server
+# needs. An overlay outside this repository deploys it: it pins the image tag
+# scripts/push-image.sh printed, and sets what the server serves.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - configmap.yaml
+  - volume.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+images:
+  - name: localhost:5000/corpus-server
+    newTag: dev

@@ -1,6 +1,6 @@
 """Every ``hx-on`` attribute must bind an event htmx actually dispatches.
 
-**arXMCP#383.** All twelve ``hx-on`` attributes in the operator console were
+**corpus#383.** All twelve ``hx-on`` attributes in the operator console were
 authored as ``hx-on::htmx:after-request`` / ``hx-on::htmx:response-error``. In
 htmx's attribute-name normaliser the ``::`` form ALREADY expands to ``htmx:``,
 so the doubled prefix produced ``htmx:htmx:after-request`` — an event nothing

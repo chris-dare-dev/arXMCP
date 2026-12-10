@@ -152,7 +152,7 @@ def test_the_env_scan_still_raises_for_callers() -> None:
 
 def test_lancedb_errors_drop_the_vendored_build_path() -> None:
     """#476. pyo3 appends the crates.io BUILD MACHINE's path, which buries the
-    actionable half and reads as an arXMCP bug in a vendored file."""
+    actionable half and reads as a corpus bug in a vendored file."""
     assert "def _trim_vendored_paths(" in CORPUS_PY
     assert CORPUS_PY.count("_trim_vendored_paths(") >= 3, (
         "every operator-facing LanceDB message must be trimmed"

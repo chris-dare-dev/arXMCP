@@ -2,7 +2,7 @@
 # src/arxmcp/tools/sbom.sh — Threat-6 SBOM generation + vulnerability scan.
 #
 # This is the local-first replacement for the brief's
-# `.github/workflows/sbom.yml` deliverable. The arXMCP project has
+# `.github/workflows/sbom.yml` deliverable. The corpus project has
 # no CI (CLAUDE.md §4.1: "No CI / GitHub Actions blocking merges"),
 # so SBOM generation runs from the developer's machine before each
 # push. The script intentionally fails fast on a critical CVE so
@@ -170,7 +170,7 @@ echo "[2/2] syft — server image SBOM"
 echo "      image:  $IMG_TAG"
 echo "      output: $IMG_SBOM"
 
-if ! docker build -t "$IMG_TAG" -f "$REPO_ROOT/docker/Dockerfile.server" "$REPO_ROOT"; then
+if ! docker build -t "$IMG_TAG" -f "$REPO_ROOT/deploy/Dockerfile.server" "$REPO_ROOT"; then
     echo "error: docker build failed for $IMG_TAG" >&2
     exit 3
 fi

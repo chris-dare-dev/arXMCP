@@ -831,7 +831,7 @@ class TestHourlyCapMiddlewareIntegration:
 # E13_S04b — extend 256 KB byte cap to remaining 5 tool handlers
 #   (search_papers, find_equation, find_lemma_by_name, get_paper,
 #    cite_neighbors). Closes Threat 4 partial-coverage gap G1
-#    (github.com/chris-dare-dev/arXMCP#1).
+#    (github.com/chris-dare-dev/corpus#1).
 # ===========================================================================
 
 

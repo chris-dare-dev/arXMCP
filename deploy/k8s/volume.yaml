@@ -1,0 +1,49 @@
+# The data volume: one dedicated directory on the node, bound by name.
+#
+# A static PersistentVolume rather than a provisioner's claim, so the data
+# lives at a path the operator chose, can seed before the first start and
+# backs up like any directory, and the claim cannot bind to anything else.
+# Retain keeps the directory when the claim is deleted.
+#
+# The node must provide /srv/platform/corpus, owned by UID 1000 (the image's
+# user): kubelet does not change the ownership of a hostPath volume. On k3s
+# that is a directory on the host; on kind it is the node container's path,
+# mapped from the host with extraMounts. An overlay can patch the path.
+# type Directory makes a missing directory a mount error, not an empty corpus.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: corpus-data
+  labels:
+    app.kubernetes.io/name: corpus
+spec:
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  claimRef:
+    namespace: corpus
+    name: corpus-data
+  hostPath:
+    path: /srv/platform/corpus
+    type: Directory
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: corpus-data
+  namespace: corpus
+  labels:
+    app.kubernetes.io/name: corpus
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # Empty class and an explicit volumeName: bind to the PV above, never to
+  # a dynamically provisioned one (local-path on k3s, standard on kind).
+  storageClassName: ""
+  volumeName: corpus-data
+  resources:
+    requests:
+      storage: 20Gi

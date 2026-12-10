@@ -324,7 +324,7 @@ def run_check(
 
 def _cli(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="arXMCP restore-drill smoke check (E11_S05).",
+        description="corpus restore-drill smoke check (E11_S05).",
     )
     parser.add_argument(
         "--restore-path",

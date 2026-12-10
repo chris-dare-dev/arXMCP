@@ -69,7 +69,7 @@ PAGE_SIZE = 100
 MAX_TERM_LENGTH = 200
 
 
-#: Source kinds ``get_definitions`` serves (arXMCP#209). Both: the
+#: Source kinds ``get_definitions`` serves (corpus#209). Both: the
 #: definitions index is derived from the chunks table without a
 #: source-kind filter, so textbook rows are present.
 SUPPORTED_SOURCE_KINDS: frozenset[str] = ALL_SOURCE_KINDS
@@ -96,7 +96,7 @@ async def handle_get_definitions(
     # predicate and otherwise echoed to logs; validating against the
     # canonical regex before any further work is the F3 discipline
     # from the E06_S03 critique.
-    # arXMCP#209: admit the full identifier domain. The definitions index
+    # corpus#209: admit the full identifier domain. The definitions index
     # is built from the chunks table with no source-kind filter, so a
     # textbook paper's macros are already in it — the arXiv-only gate here
     # was refusing to look them up and calling the id malformed.

@@ -115,7 +115,7 @@ if [ -f "${REMINDER_PATH}" ]; then
 fi
 
 cat > "${REMINDER_PATH}" <<EOF
-arXMCP restore-drill reminder — ${NEXT_YEAR}-Q${NEXT_QUARTER}
+corpus restore-drill reminder — ${NEXT_YEAR}-Q${NEXT_QUARTER}
 ============================================================
 Due by: $(python3 -c "from datetime import date; q = ${NEXT_QUARTER}; y = ${NEXT_YEAR}; print(date(y, [None, 1, 4, 7, 10][q], 1).isoformat())")
 T-${DAYS_UNTIL} days remaining.

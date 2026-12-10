@@ -1,5 +1,5 @@
 # Phoenix retrieval-quality view — opt-in OTel collector + UI for
-# arXMCP (E14_S03).
+# corpus (E14_S03).
 #
 # Invocation:
 #   docker compose -f deploy/observability/phoenix-compose.yml \

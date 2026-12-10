@@ -808,7 +808,7 @@ class TestBackupWrapperRectifications:
         # snapshot lands but BEFORE forget runs, so a forget failure
         # cannot leave the operator looking at yesterdays record.
         #
-        # arXMCP#202 re-pointed this token: it used to be the ad-hoc
+        # corpus#202 re-pointed this token: it used to be the ad-hoc
         # string "backup_complete_forget_pending", which no consumer
         # state matched. It is now the shared vocabulary's `running`
         # (src/arxmcp/ops/cron/backup-status-lib.sh + src/arxmcp/server/backup_status.py).

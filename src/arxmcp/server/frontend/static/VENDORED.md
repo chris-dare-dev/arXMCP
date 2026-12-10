@@ -1,7 +1,7 @@
 # Vendored static assets
 
 This directory holds third-party assets vendored into the repo so the
-arXMCP daemon makes ZERO internet fetches at runtime (m8 AC #5). Each
+corpus daemon makes ZERO internet fetches at runtime (m8 AC #5). Each
 asset is committed with a recorded SHA-256 below; the integrity test
 at `tests/test_vendored_assets_integrity.py` pins the hash so a future
 re-vendor must update both the file AND this manifest in lockstep.

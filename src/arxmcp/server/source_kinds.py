@@ -1,4 +1,4 @@
-"""Per-tool source-kind admission — chris-dare-dev/arXMCP#209.
+"""Per-tool source-kind admission — chris-dare-dev/corpus#209.
 
 ``search_papers`` emits ``textbook:<slug>`` paper_ids. ``get_paper``,
 ``get_definitions`` and ``find_lemma_by_name`` gated on the arXiv-only

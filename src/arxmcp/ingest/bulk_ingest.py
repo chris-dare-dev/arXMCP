@@ -611,7 +611,7 @@ def _run_dry(
 @exits_when_write_locked
 def _cli(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="arXMCP bulk ingest orchestrator (E11_S01).",
+        description="corpus bulk ingest orchestrator (E11_S01).",
     )
     parser.add_argument(
         "--paper-ids-file",

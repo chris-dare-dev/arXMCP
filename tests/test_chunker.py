@@ -1990,7 +1990,7 @@ class TestSectionLessFallback:
         assert kinds - {"section"}, f"expected structural kinds, got {kinds}"
 
     def test_fallback_chunk_ids_are_deterministic(self, tmp_path):
-        # M4 (arxmcp critique): the 10-fixture expected_chunk_ids golden suite
+        # M4 (corpus critique): the 10-fixture expected_chunk_ids golden suite
         # only covers sectioned papers, which never reach the fallback — nothing
         # else pins the fallback's content-addressable chunk_ids. Two runs on
         # the same input MUST produce identical ids; a future token-packing /

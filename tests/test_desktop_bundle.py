@@ -837,7 +837,7 @@ class TestOuterSeal:
 
     def test_the_location_control_separates_layout_from_payload(self):
         """The A/B that decided the location, kept live: one plain `data.txt`,
-        two locations, nothing arXMCP-specific. It is the standing explanation
+        two locations, nothing corpus-specific. It is the standing explanation
         for why the payload is where it is."""
         control = _report()["seal_location_control"]
         assert control["macos"]["sealed"] is False, (

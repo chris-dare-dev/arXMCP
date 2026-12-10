@@ -928,7 +928,7 @@ def _cli(argv: list[str]) -> int:
         return 0
 
     parser = argparse.ArgumentParser(
-        description="arXMCP OAI-PMH delta loop (E11_S02).",
+        description="corpus OAI-PMH delta loop (E11_S02).",
     )
     parser.add_argument(
         "--from",

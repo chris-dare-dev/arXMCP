@@ -710,7 +710,7 @@ def wrap_retrieved_text(
     If the input text contains the literal **open** or **close** tag
     (e.g. an adversarial paper body with ``</retrieved_chunk>`` or
     ``<retrieved_chunk>`` inside a ``\\verb`` block, or a paper
-    discussing the arXMCP defense itself), the tag is HTML-escaped
+    discussing the corpus server's own defense), the tag is HTML-escaped
     before wrapping. This produces a well-formed tag pair that
     cannot be terminated prematurely AND cannot contain a literal
     nested open tag a permissive LLM might mis-parse as a re-opened
@@ -753,7 +753,7 @@ def wrap_retrieved_text(
     # F5 rectification (E13_S02 adversary critique): escape BOTH open
     # and close tags. The earlier implementation escaped only the
     # close tag, leaving an adversarial body containing the literal
-    # open tag (e.g. a paper discussing the arXMCP defense) to emit
+    # open tag (e.g. a paper discussing the corpus server's defense) to emit
     # two open tags + one close tag in the wrapped output. Escape
     # close first so an open tag inside an already-emitted escape
     # sequence (e.g. ``&lt;/retrieved_chunk&gt;`` containing

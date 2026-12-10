@@ -1,4 +1,4 @@
-# arXMCP MCP server — local-first docker-compose stack (server-only v0).
+# corpus MCP server — local-first docker-compose stack (server-only v0).
 # notebook-ops-hardening-m3.
 #
 # Invocation (from the repo root):
