@@ -1,16 +1,15 @@
-# Who may call the server: pods in the formal, lab and agents namespaces,
-# on TCP 7733, and nothing else.
+# Who may call the server, on TCP 7733: pods in formal and agents, and in lab
+# only pods labelled platform/d2=retrieval.
 #
-# Dataset jobs may not. Paper text is for retrieval and held-out testing and
-# never becomes training data, so a lab pod that carries the label
-# platform/dataset-job (with any value) is refused. This side of the rule
-# only works if the lab's dataset jobs carry that label; the lab namespace
-# should also deny those jobs egress to the corpus namespace.
+# Paper text is for retrieval and held-out tests and never becomes training
+# data. A lab pod that builds training data never carries that label, so it
+# has no route here. NetworkPolicies add up: an allow here that is wider than
+# the cluster's own rule for the namespace would undo it, so this admits no
+# peer the cluster does not.
 #
-# Traffic from the pod's own node is always admitted by NetworkPolicy, which
-# covers kubelet probes and NodePort traffic from the host and the tailnet
-# (kube-proxy rewrites its source to the node). Enforcement needs a policy
-# controller: k3s ships one (kube-router); kind needs a recent kindnet.
+# Traffic from the pod's own node is admitted regardless, which covers kubelet
+# probes and, where kube-proxy rewrites the source to the node, NodePort
+# traffic from the host. Enforcement needs a policy controller; k3s ships one.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -38,9 +37,8 @@ spec:
             matchLabels:
               kubernetes.io/metadata.name: lab
           podSelector:
-            matchExpressions:
-              - key: platform/dataset-job
-                operator: DoesNotExist
+            matchLabels:
+              platform/d2: retrieval
       ports:
         - protocol: TCP
           port: 7733

@@ -23,8 +23,8 @@ data:
   ARXMCP_BOOTSTRAP_MODE: "1"
   # Host header values accepted besides loopback: the Service's DNS names,
   # which is how clients in other namespaces call it. They open /mcp as well
-  # as the health and metrics routes. An overlay that publishes the server on
-  # the tailnet appends the machine's tailnet name here.
+  # as the health and metrics routes. Clients on the host use loopback, which
+  # is always accepted. A name the cluster adds later goes here too.
   ARXMCP_ALLOWED_HOSTS: '["arxmcp-server","arxmcp-server.corpus","arxmcp-server.corpus.svc","arxmcp-server.corpus.svc.cluster.local"]'
   # BGE-M3 is read from the data volume and never downloaded: the volume is
   # seeded with hf-cache/hub/models--BAAI--bge-m3 at the pinned commit, and a

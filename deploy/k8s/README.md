@@ -11,12 +11,11 @@ overlay outside this repository deploys it.
 | File | Purpose |
 |---|---|
 | `kustomization.yaml` | lists the manifests; maps the image to the local registry |
-| `namespace.yaml` | `corpus` namespace, Pod Security `restricted` |
 | `configmap.yaml` | server environment: bind, allowed Host names, offline model cache |
-| `volume.yaml` | static hostPath PersistentVolume at `/srv/platform/arxmcp` and its claim |
-| `deployment.yaml` | one replica, read-only root, three probes, 3Gi request / 4Gi limit |
+| `volume.yaml` | static hostPath PersistentVolume at `/srv/platform/arxmcp` (an overlay may move it) and its claim |
+| `deployment.yaml` | one replica, read-only root, three probes, 3Gi request / 4Gi limit; meets Pod Security `restricted` |
 | `service.yaml` | ClusterIP `arxmcp-server:7733` for the cluster; NodePort `30733` for the host |
-| `networkpolicy.yaml` | ingress on 7733 from `formal`, `lab` and `agents` only, never dataset jobs |
+| `networkpolicy.yaml` | ingress on 7733 from `formal` and `agents`, and from `lab` pods labelled `platform/d2: retrieval` |
 | `scripts/push-image.sh` | builds the image and pushes `localhost:5000/arxmcp-server:git-<sha>` |
 
 ## What the cluster must provide
@@ -28,15 +27,18 @@ overlay outside this repository deploys it.
 - **The data directory `/srv/platform/arxmcp`** on the node, owned by UID 1000
   and seeded before the first start (below). On kind, map it into the node
   container with `extraMounts`.
-- **NodePorts confined to loopback and the tailnet.** On k3s, start the server
-  with `--kube-proxy-arg=nodeport-addresses=127.0.0.1/32,<tailnet-ip>/32`, and
-  disable `traefik` and `servicelb`, which bind every host address. On kind,
-  map node port `30733` with `extraPortMappings` whose `listenAddress` is
-  `127.0.0.1` (and one for the tailnet address).
+- **NodePorts confined to loopback.** On k3s, start the server with
+  `--kube-proxy-arg=nodeport-addresses=127.0.0.0/8`, and disable `traefik` and
+  `servicelb`, which bind every host address. On kind, map node port `30733`
+  with an `extraPortMappings` entry whose `listenAddress` is `127.0.0.1`.
 - **A NetworkPolicy controller.** k3s has one built in; kind needs a release
   whose kindnet enforces policy.
-- **The `formal`, `lab` and `agents` namespaces.** Only their pods are
-  admitted. Lab pods labelled `platform/dataset-job` are refused.
+- **The `corpus` namespace**, and the `formal`, `lab` and `agents` namespaces
+  whose pods call the server. The cluster owns them; this base creates none.
+  In `lab`, only pods labelled `platform/d2: retrieval` are admitted: paper
+  text is for retrieval and held-out tests, never training data, and a pod
+  that builds training data never carries the label. If the cluster closes
+  namespaces by default, its own rules must allow the same peers.
 
 ## Seeding the data directory
 
@@ -59,8 +61,7 @@ so seed from a copy, never from a tree another process is using.
 deploy/k8s/scripts/push-image.sh       # prints the tag to pin
 ```
 
-In the overlay, pin that tag, choose the corpus, and add the tailnet name to
-the allowed Host names if the server is published there:
+In the overlay, pin that tag and choose the corpus:
 
 ```yaml
 resources:

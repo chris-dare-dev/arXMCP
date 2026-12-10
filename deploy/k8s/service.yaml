@@ -4,12 +4,11 @@
 # namespaces call, arxmcp-server.corpus.svc:7733. Its DNS names are in
 # ARXMCP_ALLOWED_HOSTS.
 #
-# arxmcp-server-host is a NodePort on 30733, for clients on the host itself
-# and on the tailnet. A NodePort listens on every node address the cluster
-# allows, so the cluster base must confine NodePorts to loopback and the
-# tailnet: on k3s with kube-proxy's nodeport-addresses, on kind by mapping
-# 30733 only to 127.0.0.1 and the tailnet address with extraPortMappings.
-# Without that it is reachable from the LAN.
+# arxmcp-server-host is a NodePort on 30733, for clients on the host itself.
+# A NodePort listens on every node address the cluster allows, so the cluster
+# must confine NodePorts to loopback: on k3s with kube-proxy's
+# nodeport-addresses=127.0.0.0/8, on kind by mapping 30733 only to 127.0.0.1
+# with extraPortMappings. Without that it is reachable from the LAN.
 apiVersion: v1
 kind: Service
 metadata:

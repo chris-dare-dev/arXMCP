@@ -33,8 +33,9 @@ SERVER_PORT = 7733
 HOST_NODEPORT = 30733
 #: Namespaces whose pods may call the server.
 CLIENT_NAMESPACES = {"formal", "lab", "agents"}
-#: Label that marks a dataset job, which must never reach the corpus.
-DATASET_JOB_LABEL = "platform/dataset-job"
+#: The only lab pods that may reach the corpus carry this label. A pod that
+#: builds training data never does.
+D2_RETRIEVAL_LABEL = ("platform/d2", "retrieval")
 
 
 def _kustomization() -> dict:
@@ -81,7 +82,7 @@ def test_kustomization_lists_every_manifest() -> None:
 
 
 def test_all_manifests_have_required_top_level_keys() -> None:
-    cluster_scoped = {"Namespace", "PersistentVolume"}
+    cluster_scoped = {"PersistentVolume"}
     for doc in _load_docs():
         where = doc.get("__file__", "?")
         assert doc.get("apiVersion"), f"{where}: missing apiVersion"
@@ -93,10 +94,10 @@ def test_all_manifests_have_required_top_level_keys() -> None:
             )
 
 
-def test_namespace_enforces_restricted_pod_security() -> None:
-    ns = _by_kind("Namespace")
-    assert ns["metadata"]["name"] == NAMESPACE
-    assert ns["metadata"]["labels"]["pod-security.kubernetes.io/enforce"] == "restricted"
+def test_namespace_is_left_to_the_cluster() -> None:
+    """The cluster creates and closes the corpus namespace; a second owner of
+    the same object would fight it on every apply."""
+    assert _all_of_kind("Namespace") == []
 
 
 def test_configmap_required_env_present() -> None:
@@ -268,12 +269,11 @@ def test_networkpolicy_admits_only_client_namespaces() -> None:
             names |= set(expr["values"])
         admitted |= names
         if "lab" in names:
-            # Dataset jobs in the lab never reach the corpus.
+            # In the lab only retrieval pods reach the corpus, never a pod
+            # that builds training data.
             assert names == {"lab"}
-            assert {
-                "key": DATASET_JOB_LABEL,
-                "operator": "DoesNotExist",
-            } in peer["podSelector"]["matchExpressions"]
+            key, value = D2_RETRIEVAL_LABEL
+            assert peer["podSelector"] == {"matchLabels": {key: value}}
     assert admitted == CLIENT_NAMESPACES
 
 
