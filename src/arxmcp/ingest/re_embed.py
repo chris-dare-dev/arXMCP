@@ -985,7 +985,7 @@ def _append_failure(
 @exits_when_write_locked
 def _cli(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="arXMCP partial re-embed driver (E11_S03).",
+        description="corpus partial re-embed driver (E11_S03).",
     )
     parser.add_argument(
         "--paper-ids-file",

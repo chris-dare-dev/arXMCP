@@ -2,7 +2,7 @@
 tokens the backup wrapper writes into ``var/arxmcp/ops/backup-status.json``
 and the ``/metrics`` + ``/status`` readers consume.
 
-Closes ``chris-dare-dev/arXMCP#202``. Before this module the producer
+Closes ``chris-dare-dev/corpus#202``. Before this module the producer
 (``src/arxmcp/ops/cron/arxmcp-backup.sh``) emitted ``"success"`` plus composites
 like ``"backup_partial_forget_failed"``, while the consumer
 (``src/arxmcp/server/health.py``) declared ``("ok", "failed", "running",
@@ -78,7 +78,7 @@ BACKUP_STATES: tuple[str, ...] = (
 
 #: States that may advance ``arxmcp_backup_last_success_timestamp_seconds``.
 #: Deliberately just ``ok`` — the metric is named *last success*, and a
-#: ``partial`` run is explicitly not one. Closes ``chris-dare-dev/arXMCP#203``:
+#: ``partial`` run is explicitly not one. Closes ``chris-dare-dev/corpus#203``:
 #: the reader previously set the gauge from ``finished_at`` BEFORE looking at
 #: the status at all, so a failed run advanced the freshness clock and
 #: suppressed ``ArXMCPBackupStale`` — the backup alerting surface reported

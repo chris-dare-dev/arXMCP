@@ -2,7 +2,7 @@
 
 textbook-ingest-m12 — closes the e4 OUTCOME end-to-end (textbook chunks
 returned by ``search_papers``) and the follow-up tracked at
-``chris-dare-dev/arXMCP#8``.
+``chris-dare-dev/corpus#8``.
 
 The textbook chunkers turn a parsed PDF into
 :class:`~arxmcp.corpus.chunk.ChunkRecord` objects but do NOT write LanceDB. This

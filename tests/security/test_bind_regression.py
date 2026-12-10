@@ -21,7 +21,7 @@ The Threat-5 mitigation has two layers:
   exception is ``pydantic.ValidationError`` — `Config` is a
   ``BaseSettings`` and the validator raises ``ValueError``, which
   pydantic wraps as ``ValidationError``. No ``ConfigError`` class
-  exists in arXMCP or pydantic. The tests assert against
+  exists in corpus or pydantic. The tests assert against
   ``ValidationError`` to match production behavior.
 - **Doc path:** The brief says ``docs/security/binding.md``. The
   actual audit doc is ``.claude/docs/security-binding.md`` (already

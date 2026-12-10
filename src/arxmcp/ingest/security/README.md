@@ -1,7 +1,7 @@
 # tools/security/ — vendored security helpers
 
 This package holds **fresh implementations of well-known public-domain
-security tools**, written in arXMCP's style rather than copied from
+security tools**, written in the corpus code style rather than copied from
 upstream sources. The no-fork policy from
 [CLAUDE.md §4.7](../../CLAUDE.md) forbids importing or vendoring
 external project source trees; algorithms are borrowed and the code
@@ -25,7 +25,7 @@ When adding a new helper:
 
 2. **Re-implement, don't copy.** Read the upstream source for
    understanding, then close it and write a fresh implementation
-   that matches arXMCP's style (PEP-8, no `assert` for invariants,
+   that matches the corpus code style (PEP-8, no `assert` for invariants,
    `if … raise` patterns, frozensets / regexes as module-level
    constants).
 
@@ -80,10 +80,10 @@ the others necessarily failing.
 
 ## Cross-references
 
-- [`.claude/docs/security-pdf-sandbox.md`](https://github.com/chris-dare-dev/arXMCP/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/docs/security-pdf-sandbox.md) — full
+- [`.claude/docs/security-pdf-sandbox.md`](https://github.com/chris-dare-dev/corpus/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/docs/security-pdf-sandbox.md) — full
   threat surface analysis + sandbox profile for textbook-ingest-e2.
-- [`.claude/docs/security-cdm-sandbox.md`](https://github.com/chris-dare-dev/arXMCP/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/docs/security-cdm-sandbox.md) — peer
+- [`.claude/docs/security-cdm-sandbox.md`](https://github.com/chris-dare-dev/corpus/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/docs/security-cdm-sandbox.md) — peer
   pattern for `pdflatex` + `pdftoppm` subprocess discipline.
-- [`.claude/notes/08-security-observability-ops.md`](https://github.com/chris-dare-dev/arXMCP/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/notes/08-security-observability-ops.md) — Threats 1–7
+- [`.claude/notes/08-security-observability-ops.md`](https://github.com/chris-dare-dev/corpus/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/notes/08-security-observability-ops.md) — Threats 1–7
   (the project's threat-model spec).
 - [CLAUDE.md §4.7](../../CLAUDE.md) — the no-fork policy.

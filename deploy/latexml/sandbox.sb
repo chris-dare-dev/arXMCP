@@ -1,4 +1,4 @@
-;; arXMCP — macOS sandbox-exec profile for the LaTeXML subprocess.
+;; corpus — macOS sandbox-exec profile for the LaTeXML subprocess.
 ;;
 ;; E13_S03 (Threat 3): LaTeX is Turing-complete and a malicious paper
 ;; can attempt to consume RAM, write arbitrary files, or shell out.

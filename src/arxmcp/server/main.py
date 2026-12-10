@@ -838,7 +838,7 @@ def create_app(config: Config | None = None) -> FastAPI:
     # "Must run locally in Docker"; server binds to 127.0.0.1 per
     # ``src/arxmcp/settings/config.py::reject_non_loopback``) but is a memory-
     # pressure regression vs the pre-m4 10 MB middleware envelope.
-    # If arXMCP ever runs in a networked deployment, the per-kind cap
+    # If the corpus server ever runs in a networked deployment, the per-kind cap
     # should be moved into ``RequestBodySizeLimitMiddleware`` (e.g.
     # via a callable in ``prefix_caps`` that resolves the cap from
     # request scope) so rejection fires before the body is buffered.

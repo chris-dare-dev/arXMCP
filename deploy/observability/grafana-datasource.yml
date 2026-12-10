@@ -1,4 +1,4 @@
-# Grafana provisioning — datasource block for the arXMCP dashboard.
+# Grafana provisioning — datasource block for the corpus dashboard.
 #
 # Mount at /etc/grafana/provisioning/datasources/arxmcp.yml inside
 # the operator's Grafana container; Grafana loads it on startup.

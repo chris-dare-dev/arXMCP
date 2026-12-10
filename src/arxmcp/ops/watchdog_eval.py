@@ -736,7 +736,7 @@ def _default_compute_eval(
 
 def _cli(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(
-        description="arXMCP drift watchdog (E11_S04).",
+        description="corpus drift watchdog (E11_S04).",
     )
     parser.add_argument(
         "--corpus-version",

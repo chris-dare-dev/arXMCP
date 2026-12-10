@@ -1,7 +1,7 @@
-# arXMCP daily/weekly/quarterly ops cron entries (E14_S04).
+# corpus daily/weekly/quarterly ops cron entries (E14_S04).
 #
 # BEFORE INSTALLING — operator MUST substitute the /opt/arxmcp
-# prefix below for the absolute path of their actual arXMCP
+# prefix below for the absolute path of their actual corpus
 # checkout. Without this substitution, every line below points
 # at a nonexistent path and cron will email MAILTO=root once per
 # missed fire forever. Example substitution:

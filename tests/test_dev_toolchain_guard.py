@@ -17,7 +17,7 @@ Neither had anything to do with product code:
 2. **On Windows the same call hard-fails when an MCP session is live.**
    While syncing, uv replaces the project's own installed entry points,
    including ``.venv/Scripts/arxmcp-shim.exe``. Any Claude session with
-   the arXMCP MCP server connected holds that exe open, Windows refuses
+   the corpus MCP server connected holds that exe open, Windows refuses
    the delete, and uv aborts with ``Access is denied. (os error 5)``.
    Pruning happens FIRST, so this path leaves a half-stripped venv AND a
    red test.

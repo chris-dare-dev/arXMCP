@@ -89,7 +89,7 @@ def _cap(payload: dict[str, Any]) -> dict[str, Any]:
     return structured
 
 
-#: Source kinds ``find_lemma_by_name`` serves (arXMCP#209). Both: the
+#: Source kinds ``find_lemma_by_name`` serves (corpus#209). Both: the
 #: FTS5 index and the in-memory fallback both read the chunks table
 #: without a source-kind filter.
 SUPPORTED_SOURCE_KINDS: frozenset[str] = ALL_SOURCE_KINDS
@@ -106,7 +106,7 @@ async def handle_find_lemma_by_name(
 ) -> dict[str, Any]:
     # F3 fix from the E06_S03 critique: validate the optional
     # paper_id arg before using it as a filter (same as v1).
-    # arXMCP#209: admit the full identifier domain. The FTS5 theorem-names
+    # corpus#209: admit the full identifier domain. The FTS5 theorem-names
     # index is built from the chunks table with no source-kind filter, so a
     # textbook's theorem names are already indexed; the arXiv-only gate was
     # refusing to scope a search to them and calling the id malformed.

@@ -271,7 +271,7 @@ DELTA_TIMEOUT_ACTIVE_GAUGE: Gauge = Gauge(
 #:   :data:`arxmcp.server.backup_status.FRESHNESS_ADVANCING_STATES`. The
 #:   wrapper stamps it on every run that reaches the end, success or
 #:   not, so an ungated read lets failing backups advance the clock
-#:   forever (``chris-dare-dev/arXMCP#203``).
+#:   forever (``chris-dare-dev/corpus#203``).
 #: - ``last_success_at`` counts unconditionally. The wrapper carries
 #:   it onto every sentinel including the failed ones, so it is what
 #:   makes this gauge survive a restart taken while the latest run was
@@ -294,7 +294,7 @@ BACKUP_LAST_SUCCESS_GAUGE: Gauge = Gauge(
 #: the wrapper emits into ``status``, plus the consumer-only
 #: ``unknown`` catch-all. It is not a local literal: when it was, it
 #: drifted disjoint from the producer and every backup classified as
-#: ``unknown`` (``chris-dare-dev/arXMCP#202``).
+#: ``unknown`` (``chris-dare-dev/corpus#202``).
 BACKUP_STATUS_GAUGE: Gauge = Gauge(
     "arxmcp_backup_status",
     "Most recent restic backup outcome, rehydrated from "

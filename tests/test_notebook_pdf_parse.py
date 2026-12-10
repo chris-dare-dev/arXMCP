@@ -121,7 +121,7 @@ def test_invalid_paper_id_raises(tmp_path):
 
 
 def test_timeout_is_clean_per_paper_failure(tmp_path):
-    # H2 (arxmcp critique): run_mineru_sandboxed RE-RAISES
+    # H2 (corpus critique): run_mineru_sandboxed RE-RAISES
     # subprocess.TimeoutExpired on the wall-clock cap; the CLI must aggregate it
     # as a per-paper failure, not abort the batch. Two papers: the first times
     # out, the second must still parse.

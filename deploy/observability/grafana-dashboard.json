@@ -2,7 +2,7 @@
   "annotations": {
     "list": []
   },
-  "description": "arXMCP cache hit-ratio and request-latency operational dashboard. Built for E14_S09 (Tier-5 operational visibility). Provisioned via deploy/observability/grafana-provisioning.yml.",
+  "description": "corpus cache hit-ratio and request-latency operational dashboard. Built for E14_S09 (Tier-5 operational visibility). Provisioned via deploy/observability/grafana-provisioning.yml.",
   "editable": false,
   "fiscalYearStartMonth": 0,
   "graphTooltip": 0,

@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# arXMCP backup-status vocabulary — the SHELL half of the shared contract.
+# corpus backup-status vocabulary — the SHELL half of the shared contract.
 #
 # The Python half is src/arxmcp/server/backup_status.py. The two are bound by
 # tests/test_backup_status_vocabulary.py, which asserts set-equality of the
@@ -8,7 +8,7 @@
 # arxmcp.server.health.refresh_sentinel_metrics to prove no emitted value can
 # classify as "unknown".
 #
-# Closes chris-dare-dev/arXMCP#202. This file did not exist before: the
+# Closes chris-dare-dev/corpus#202. This file did not exist before: the
 # wrapper emitted "success" and composites of the form
 # backup_<phase>_forget_<phase>, and NO consumer state matched any of them,
 # so every run — including a perfect one — landed in

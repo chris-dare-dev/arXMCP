@@ -265,8 +265,8 @@ dependencies = [
     "opentelemetry-exporter-otlp-proto-grpc>=1.41,<2",
     # scipy: Hungarian-assignment solver (``scipy.optimize.linear_sum_assignment``)
     #   for the CDM (Character Detection Matching) parser-fidelity eval gate
-    #   (parser-fidelity-eval-m1). BSD-3-Clause, on arXMCP's permissive-license
-    #   allow-list. ~50 MB install footprint. Specifically chosen over OpenCV's
+    #   (parser-fidelity-eval-m1). BSD-3-Clause, on the corpus
+    #   permissive-license allow-list. ~50 MB install footprint. Specifically chosen over OpenCV's
     #   matching utilities because OpenCV's Intel MKL/OpenMP runtime collides
     #   with PyTorch's OpenMP under faiss-cpu on macOS (CLAUDE.md §8 gotcha 1
     #   KMP_DUPLICATE_LIB_OK segfault landmine). scipy ships its own minimal

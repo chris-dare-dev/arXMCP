@@ -1157,7 +1157,7 @@ def measure_macos_seal_location_control(app_executable: Path) -> dict[str, objec
 
     Builds two throwaway one-file `.app` trees that differ ONLY in where a
     single plain `data.txt` sits — `Contents/MacOS/payload/` versus
-    `Contents/Resources/payload/` — and seals each. Nothing about arXMCP is
+    `Contents/Resources/payload/` — and seals each. Nothing about corpus is
     involved, which is the point: it separates "this payload is unusual" from
     "this location cannot hold data", and the answer must be re-derivable on
     whatever macOS the reader has rather than quoted from a log this milestone

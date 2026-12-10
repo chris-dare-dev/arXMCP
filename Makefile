@@ -50,7 +50,7 @@ DESKTOP_MACOS_FLOOR := 14.0
 desktop-conformance desktop-bundle: export MACOSX_DEPLOYMENT_TARGET := $(DESKTOP_MACOS_FLOOR)
 
 help:
-	@echo "arXMCP development targets:"
+	@echo "corpus development targets:"
 	@echo ""
 	@echo "  FIRST TIME? (onboarding-uplift-m2):"
 	@echo "  make bootstrap                 Set up dev env and create var/arxmcp/ tree"
@@ -118,7 +118,7 @@ help:
 
 bootstrap:
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}'"
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}'"
 	@if [ -z "$$VIRTUAL_ENV" ]; then \
 		echo "ERROR: activate a venv first ($(PYTHON) -m venv .venv && source .venv/bin/activate)" >&2; \
 		exit 1; \
@@ -141,7 +141,7 @@ bootstrap:
 
 test:
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make test PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m ruff check .
 	$(PYTHON) -c "from importlinter.cli import lint_imports_command as c; c(['--no-cache'])"
@@ -274,7 +274,7 @@ desktop-package-clean:
 # Tier-0 done.
 eval:
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make eval PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m pytest tests/eval/test_retrieval_quality.py --ndcg-min=0.70
 
@@ -295,7 +295,7 @@ Try: make eval PYTHON=python3.$(MIN_PY_MINOR)'"
 # silently ignore ARXMCP_BIND_PORT.
 up:
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make up PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.server.main
 
@@ -306,7 +306,7 @@ Try: make up PYTHON=python3.$(MIN_PY_MINOR)'"
 # Does NOT require a pre-existing corpus-version.json.
 up-wizard:
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make up-wizard PYTHON=python3.$(MIN_PY_MINOR)'"
 	ARXMCP_BOOTSTRAP_MODE=1 $(PYTHON) -m arxmcp.server.main
 
@@ -336,7 +336,7 @@ ingest:
 	@# shell expansion splits at whitespace before argparse sees the
 	@# tokens. Use an absolute, space-free path for --paper-ids-file.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make ingest PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.ingest.bulk_ingest $(ARGS)
 
@@ -350,7 +350,7 @@ delta:
 	@# (src/arxmcp/ops/cron/arxmcp-delta.sh). This Makefile target is for
 	@# operator smoke tests + manual one-shot runs.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make delta PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.ingest.oai_delta $(ARGS)
 
@@ -371,7 +371,7 @@ re-embed:
 	@# sees the tokens. Use an absolute, space-free path for
 	@# --paper-ids-file.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make re-embed PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.ingest.re_embed $(ARGS)
 
@@ -395,7 +395,7 @@ ingest-recover-preambles:
 	@# Concurrency: run ONE back-fill at a time (no per-paper lock; the
 	@# arXiv politeness contract is collective across all your machines).
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make ingest-recover-preambles PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.tools.recover_preambles $(ARGS)
 
@@ -420,7 +420,7 @@ re-embed-all:
 	@# sees the tokens. --dry-run has no path arg today; this warning
 	@# guards future path-bearing flags added to the driver.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make re-embed-all PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.tools.re_embed_all $(ARGS)
 
@@ -439,7 +439,7 @@ watchdog:
 	@# sees the tokens. Use an absolute, space-free path for
 	@# --fixture-path / --report-dir.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make watchdog PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.ops.watchdog_eval $(ARGS)
 
@@ -455,7 +455,7 @@ cutover:
 	@# Make's shell expansion splits at whitespace before argparse
 	@# sees the tokens.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make cutover PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.ops.cutover $(ARGS)
 
@@ -486,7 +486,7 @@ notebook-cutover:
 	@# NOTE on ARGS: paths inside ARGS must not contain spaces — Make's
 	@# shell expansion splits at whitespace before argparse sees them.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make notebook-cutover PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.tools.notebook_cutover $(ARGS)
 
@@ -498,7 +498,7 @@ daily-report:
 	@# tests/fixtures/metrics_sample.txt"` to render against the
 	@# saved fixture without touching the network or disk.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make daily-report PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.tools.daily_metrics_report $(ARGS)
 
@@ -510,7 +510,7 @@ parser-failures-report:
 	@# Use `make parser-failures-report ARGS="--dry-run --week
 	@# 2026-W19"` to inspect a specific historical week.
 	@$(PYTHON) -c "import sys; assert sys.version_info >= (3, $(MIN_PY_MINOR)), \
-		f'arXMCP requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
+		f'corpus requires Python >= 3.$(MIN_PY_MINOR); got {sys.version_info[:2]}. \
 Try: make parser-failures-report PYTHON=python3.$(MIN_PY_MINOR)'"
 	$(PYTHON) -m arxmcp.tools.parser_failures_report $(ARGS)
 

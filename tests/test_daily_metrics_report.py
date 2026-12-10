@@ -342,7 +342,8 @@ class TestRegenFixture:
         # MCP shim in ~/.claude.json) holds an exclusive lock, so the replace
         # fails with "Access is denied. (os error 5)", uv exits 2, and this test
         # fails for reasons that have nothing to do with the fixture. That made
-        # the suite red for anyone using arXMCP from Claude Code while testing.
+        # the suite red for anyone using the corpus server from Claude Code
+        # while testing.
         # sys.executable gives the same fresh-interpreter isolation the comment
         # above asks for, without mutating shared environment state.
         result = subprocess.run(

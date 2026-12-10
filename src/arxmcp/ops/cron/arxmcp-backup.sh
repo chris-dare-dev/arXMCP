@@ -68,7 +68,7 @@ fi
 export ARXMCP_RESTIC_CHECK=1
 source "${ENV_FILE}"
 
-# Closes chris-dare-dev/arXMCP#202: the sentinel status vocabulary is
+# Closes chris-dare-dev/corpus#202: the sentinel status vocabulary is
 # SHARED with the consumer, not re-invented here. This lib is the shell
 # half of the contract; src/arxmcp/server/backup_status.py is the Python half, and
 # tests/test_backup_status_vocabulary.py binds them. Previously this
@@ -191,7 +191,7 @@ RESTIC_BACKUP_EXIT=$?
 set -e
 if [ "${RESTIC_BACKUP_EXIT}" -ne 0 ] && [ "${RESTIC_BACKUP_EXIT}" -ne 3 ]; then
     echo "ERROR: restic backup failed (exit ${RESTIC_BACKUP_EXIT})" >&2
-    # Closes chris-dare-dev/arXMCP#202 (second half): emit a FAILED
+    # Closes chris-dare-dev/corpus#202 (second half): emit a FAILED
     # sentinel before exiting. Previously this path exited without
     # writing anything, so the sentinel kept yesterdays values and
     # arxmcp_backup_status{state="failed"} could never become 1.0 —
@@ -322,7 +322,7 @@ FINISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 # preserved as separate fields so a partial backup, and which phase caused
 # it, remain visible to the operator.
 #
-# Closes chris-dare-dev/arXMCP#202: the single status token comes from the
+# Closes chris-dare-dev/corpus#202: the single status token comes from the
 # SHARED vocabulary via the shared decision function. It used to be built
 # by string interpolation here as backup_<x>_forget_<y>, which no consumer
 # state could ever match. The per-phase detail must stay in the per-phase

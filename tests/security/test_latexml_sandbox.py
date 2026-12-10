@@ -816,7 +816,7 @@ class TestProcessGroupKill:
 
 # ===========================================================================
 # E13_S03b — Production sandbox wiring (Threat 3 Phase 2)
-#   Closes the partial-coverage gap G3 (github.com/chris-dare-dev/arXMCP#3).
+#   Closes the partial-coverage gap G3 (github.com/chris-dare-dev/corpus#3).
 # ===========================================================================
 
 

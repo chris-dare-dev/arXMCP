@@ -1,6 +1,6 @@
 /*
  * json-enc.js — minimal htmx 2.x extension that serialises a request's form
- * parameters as a JSON body. PROJECT-AUTHORED for arXMCP (ui-htmx-json-fix-m1);
+ * parameters as a JSON body. PROJECT-AUTHORED for corpus (ui-htmx-json-fix-m1);
  * NOT a third-party vendored asset (so it is not pinned in VENDORED.md /
  * tests/test_vendored_assets_integrity.py — same posture as app.css).
  *
@@ -41,7 +41,7 @@
       xhr.overrideMimeType("text/json");
       var body = {};
       // `parameters` is a FormData (htmx 2.x) — iterate (value, key). Repeated
-      // keys collapse into an array (defensive; the arXMCP forms have none).
+      // keys collapse into an array (defensive; the corpus forms have none).
       parameters.forEach(function (value, key) {
         if (Object.prototype.hasOwnProperty.call(body, key)) {
           if (!Array.isArray(body[key])) {

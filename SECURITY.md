@@ -2,10 +2,11 @@
 
 ## Scope & threat model
 
-arXMCP is a local-first MCP server intended to run on a single workstation,
-loopback-bound, behind no public network surface. The threat model assumes
-the operator's machine is the trust boundary: every request originates from
-that same machine, so the server ships **no authentication layer** by design.
+The corpus server is a local-first MCP server intended to run on a single
+workstation, loopback-bound, behind no public network surface. The threat
+model assumes the operator's machine is the trust boundary: every request
+originates from that same machine, so the server ships **no authentication
+layer** by design.
 
 | | |
 |---|---|
@@ -14,7 +15,7 @@ that same machine, so the server ships **no authentication layer** by design.
 
 The full threat model — seven named threats, mitigations, and ongoing test
 coverage — is moving to the wiki; until it lands, read the
-[archived note](https://github.com/chris-dare-dev/arXMCP/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/notes/08-security-observability-ops.md).
+[archived note](https://github.com/chris-dare-dev/corpus/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/notes/08-security-observability-ops.md).
 This file is the public contact + reporting policy.
 
 ## Reporting a vulnerability
@@ -23,7 +24,7 @@ This is a single-maintainer research project. There is no bug-bounty program.
 To report a security issue:
 
 1. **Email the owner directly** — see [OWNERS.md](OWNERS.md). Use a subject
-   line starting with `arXMCP security:`.
+   line starting with `corpus security:`.
 2. **Include enough to reproduce:** affected component, the input or sequence
    of calls that triggers it, and observed vs. expected behavior.
 3. **Do not open a public GitHub issue** for an unfixed vulnerability until
@@ -46,8 +47,8 @@ for others — is welcome and will not be pursued as a violation.
 
 ## Supported versions
 
-arXMCP is in the `0.x` pre-release line. Only the latest `main` is supported;
-security patches land on `main` directly.
+The corpus project is in the `0.x` pre-release line. Only the latest `main`
+is supported; security patches land on `main` directly.
 
 | Version | Supported |
 |---|---|
@@ -59,7 +60,7 @@ security patches land on `main` directly.
 
 - **Operator console (`/ui/`)** — the loopback-only browser console has not
   been through the structured security audit (tracked at
-  `chris-dare-dev/arXMCP#9`). Keep it loopback-only.
+  `chris-dare-dev/corpus#9`). Keep it loopback-only.
 
 ## Security-relevant invariants
 
@@ -100,6 +101,6 @@ Invariants are pinned by tests under `tests/`, especially:
 
 The structured security hardening pass (**E13**) has shipped — 10 milestones
 covering Threats 1–7 plus logging redaction and a bind regression. Six
-follow-up issues are tracked at `chris-dare-dev/arXMCP#1`–`#6`. `make sbom`
+follow-up issues are tracked at `chris-dare-dev/corpus#1`–`#6`. `make sbom`
 generates CycloneDX SBOMs and runs a grype scan over the pinned deps and the
 built image.

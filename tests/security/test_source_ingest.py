@@ -596,7 +596,7 @@ class TestPinArxivCaFlag:
 
 # ===========================================================================
 # E13_S07c — ARXMCP_PIN_ARXIV_CA SSL-context wiring + refresh procedure
-#   Closes the partial-coverage gap G5 (github.com/chris-dare-dev/arXMCP#5).
+#   Closes the partial-coverage gap G5 (github.com/chris-dare-dev/corpus#5).
 # ===========================================================================
 
 
@@ -900,7 +900,7 @@ class TestPinArxivCaWiring:
 
 # ===========================================================================
 # E13_S07b — Threat-7 redirect-host pin on graph_ingest + inspire_ingest
-#   Closes the partial-coverage gap G2 (github.com/chris-dare-dev/arXMCP#2).
+#   Closes the partial-coverage gap G2 (github.com/chris-dare-dev/corpus#2).
 # ===========================================================================
 
 

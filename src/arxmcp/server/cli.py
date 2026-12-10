@@ -147,7 +147,7 @@ def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="arxmcp-server",
         description=(
-            "Run the long-running arXMCP MCP server (FastAPI + Streamable "
+            "Run the long-running corpus MCP server (FastAPI + Streamable "
             "HTTP). Binds 127.0.0.1:7733 by default."
         ),
         epilog=_EPILOG,

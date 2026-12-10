@@ -390,7 +390,7 @@ class TestM1RectGatesRejectTextbook:
         )
 
     def test_paper_handler_admits_the_union_since_209(self):
-        """SUPERSEDED by chris-dare-dev/arXMCP#209.
+        """SUPERSEDED by chris-dare-dev/corpus#209.
 
         This asserted the inverse — that ``get_paper`` imports the
         arXiv-only helper and NOT the union — which was the correct m1

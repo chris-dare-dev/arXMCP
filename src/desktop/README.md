@@ -1,6 +1,6 @@
-# arXMCP desktop workspace
+# corpus desktop workspace
 
-This directory is the production desktop boundary for arXMCP. It contains a
+This directory is the production desktop boundary for corpus. It contains a
 platform-neutral Rust contract crate, a model-free fixture sidecar, the
 production Tauri shell (`crates/supervisor`), the server lifecycle adapter
 that shell drives (`src/arxmcp/server/desktop_child.py`), the frozen Python runtime
@@ -21,7 +21,7 @@ artifact — each nested Mach-O and the outer bundle — is ad-hoc: a real seal,
 tamper-evident locally, and **not** a distribution signature.
 
 The decision behind the layout is recorded in
-[`.claude/docs/adr-desktop-bundle-assembly.md`](https://github.com/chris-dare-dev/arXMCP/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/docs/adr-desktop-bundle-assembly.md)
+[`.claude/docs/adr-desktop-bundle-assembly.md`](https://github.com/chris-dare-dev/corpus/blob/433ba41ba8710be74d6f99c627dce7d3b5383fca/.claude/docs/adr-desktop-bundle-assembly.md)
 (Accepted). It also records, with its sources, why the notarization question
 cannot be answered here and what a build-and-submit trial would have to submit
 to answer it.

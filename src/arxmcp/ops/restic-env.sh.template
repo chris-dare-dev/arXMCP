@@ -1,4 +1,4 @@
-# arXMCP restic environment template (E11_S05).
+# corpus restic environment template (E11_S05).
 #
 # Copy this file to `src/arxmcp/ops/restic-env.sh` (gitignored) and fill in
 # the placeholders. The backup wrapper sources the filled file

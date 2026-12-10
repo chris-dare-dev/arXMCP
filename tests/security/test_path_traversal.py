@@ -72,7 +72,7 @@ ADVERSARIAL_INPUTS = [
 #: five handlers. Tightened from the prior ``r"paper_id"`` /
 #: ``r"chunk_id"`` shape-only assertion that would silently pass
 #: for any downstream ValueError mentioning the identifier name.
-#: arXMCP#209 added the third alternative. The three follow-up handlers
+#: corpus#209 added the third alternative. The three follow-up handlers
 #: now admit the identifier UNION and report a malformed id as "is not a
 #: well-formed paper_id" rather than "does not match the arXiv id format"
 #: — the old wording called every ``textbook:`` id malformed, which was

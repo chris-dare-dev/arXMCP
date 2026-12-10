@@ -1,4 +1,4 @@
-/* arXMCP operator-console behaviour.
+/* corpus operator-console behaviour.
  *
  * Why this file exists (issues #431 / #432 / #433):
  *

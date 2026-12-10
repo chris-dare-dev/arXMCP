@@ -126,7 +126,7 @@ def _cap(payload: dict[str, Any]) -> dict[str, Any]:
     return structured
 
 
-#: Source kinds ``get_paper`` serves (arXMCP#209). Both: the handler reads
+#: Source kinds ``get_paper`` serves (corpus#209). Both: the handler reads
 #: the chunks table through an escaped ``paper_id =`` predicate, which is
 #: kind-agnostic, and the ``textbook:`` slug grammar admits only
 #: ``[a-z0-9-]`` after the colon — no quote, dot or separator that could

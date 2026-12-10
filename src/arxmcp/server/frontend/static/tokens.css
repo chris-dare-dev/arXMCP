@@ -1,4 +1,4 @@
-/* arXMCP UI — design tokens. Colour family (ui-uplift-m6) + type scale
+/* corpus UI — design tokens. Colour family (ui-uplift-m6) + type scale
    (ui-uplift-m7) + rule ladder (ui-uplift-m8). Ships under
    /ui/static/tokens.css and is linked BEFORE app.css in base.html as a
    reading CONVENTION — this used to claim the order was load-bearing because
