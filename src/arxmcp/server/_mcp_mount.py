@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from fastapi import FastAPI
     from mcp.server.fastmcp import FastMCP
+    from mcp.server.transport_security import TransportSecuritySettings
 
 logger = logging.getLogger(__name__)
 
@@ -32,6 +33,45 @@ logger = logging.getLogger(__name__)
 #: referred to as the MCP endpoint) that supports both POST and GET
 #: methods."* ``/mcp`` is the de-facto convention.
 DEFAULT_MCP_PATH = "/mcp"
+
+#: The Host and Origin values FastMCP accepts on ``/mcp`` when it binds a
+#: loopback host and is given no explicit settings. Restated here so that
+#: :func:`mcp_transport_security` with no extras reproduces that default.
+LOOPBACK_MCP_HOSTS: tuple[str, ...] = ("127.0.0.1:*", "localhost:*", "[::1]:*")
+LOOPBACK_MCP_ORIGINS: tuple[str, ...] = (
+    "http://127.0.0.1:*",
+    "http://localhost:*",
+    "http://[::1]:*",
+)
+
+
+def mcp_transport_security(
+    extra_hosts: list[str] | tuple[str, ...] = (),
+    extra_origins: list[str] | tuple[str, ...] = (),
+) -> TransportSecuritySettings:
+    """DNS-rebinding settings for FastMCP's own check on ``/mcp``.
+
+    FastMCP validates ``Host`` and ``Origin`` on ``/mcp`` with its own
+    allow-list, separate from :class:`arxmcp.server.middleware.HostValidationMiddleware`.
+    Left to its default that list is loopback only, so ``ARXMCP_ALLOWED_HOSTS``
+    let a cluster Service name through to ``/healthz`` while ``/mcp`` still
+    answered 421. Passing the same extras here keeps the two checks in step.
+    A Host value is accepted bare and with any port.
+    """
+    from mcp.server.transport_security import TransportSecuritySettings  # noqa: PLC0415
+
+    hosts = list(LOOPBACK_MCP_HOSTS)
+    for host in extra_hosts:
+        host = host.strip().lower()
+        if host:
+            hosts.extend((host, f"{host}:*"))
+    origins = list(LOOPBACK_MCP_ORIGINS)
+    origins.extend(o.strip() for o in extra_origins if o.strip())
+    return TransportSecuritySettings(
+        enable_dns_rebinding_protection=True,
+        allowed_hosts=hosts,
+        allowed_origins=origins,
+    )
 
 
 def mount_mcp(

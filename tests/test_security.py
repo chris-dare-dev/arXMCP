@@ -647,6 +647,61 @@ class TestHostValidation:
         assert r.status_code == 200
 
 
+_HOST_TEST_INITIALIZE = {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "initialize",
+    "params": {
+        "protocolVersion": "2025-06-18",
+        "capabilities": {},
+        "clientInfo": {"name": "test", "version": "1.0"},
+    },
+}
+
+
+def _initialize_with_host(client: TestClient, host: str):
+    return client.post(
+        "/mcp/",
+        json=_HOST_TEST_INITIALIZE,
+        headers={
+            "Accept": "application/json, text/event-stream",
+            "Content-Type": "application/json",
+            "Host": host,
+        },
+    )
+
+
+class TestAllowedHostsReachMcp:
+    """ARXMCP_ALLOWED_HOSTS must open /mcp as well as /healthz: a cluster
+    client calls the server by its Service name, and FastMCP checks Host on
+    /mcp with its own list."""
+
+    SERVICE_HOST = "arxmcp-server.corpus.svc"
+
+    def test_default_rejects_service_name_on_mcp(self, warm_app):
+        r = _initialize_with_host(warm_app, f"{self.SERVICE_HOST}:7733")
+        assert r.status_code == 421
+
+    @pytest.mark.parametrize("host", [f"{SERVICE_HOST}:7733", SERVICE_HOST])
+    def test_listed_host_reaches_mcp_and_healthz(
+        self, _seeded_lancedb, _mocked_bge, host
+    ):
+        cfg = Config(lancedb_path=_seeded_lancedb, allowed_hosts=[self.SERVICE_HOST])
+        with TestClient(create_app(cfg)) as client:
+            assert client.get("/healthz", headers={"Host": host}).status_code == 200
+            r = _initialize_with_host(client, host)
+            assert r.status_code == 200
+            assert r.headers.get("mcp-session-id")
+
+    def test_unlisted_host_still_rejected_on_mcp(self, _seeded_lancedb, _mocked_bge):
+        cfg = Config(lancedb_path=_seeded_lancedb, allowed_hosts=[self.SERVICE_HOST])
+        with TestClient(create_app(cfg)) as client:
+            assert _initialize_with_host(client, "attacker.example.com:7733").status_code == 421
+
+    def test_loopback_still_reaches_mcp(self, warm_app):
+        assert _initialize_with_host(warm_app, "127.0.0.1:7733").status_code == 200
+
+
 class TestHostHeaderHelper:
     """Unit tests for ``_validate_host_header``."""
 
