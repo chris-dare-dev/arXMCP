@@ -676,7 +676,7 @@ class TestAllowedHostsReachMcp:
     client calls the server by its Service name, and FastMCP checks Host on
     /mcp with its own list."""
 
-    SERVICE_HOST = "arxmcp-server.corpus.svc"
+    SERVICE_HOST = "corpus-server.corpus.svc"
 
     def test_default_rejects_service_name_on_mcp(self, warm_app):
         r = _initialize_with_host(warm_app, f"{self.SERVICE_HOST}:7733")

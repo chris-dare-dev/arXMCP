@@ -5,7 +5,7 @@
 # backs up like any directory, and the claim cannot bind to anything else.
 # Retain keeps the directory when the claim is deleted.
 #
-# The node must provide /srv/platform/arxmcp, owned by UID 1000 (the image's
+# The node must provide /srv/platform/corpus, owned by UID 1000 (the image's
 # user): kubelet does not change the ownership of a hostPath volume. On k3s
 # that is a directory on the host; on kind it is the node container's path,
 # mapped from the host with extraMounts. An overlay can patch the path.
@@ -13,9 +13,9 @@
 apiVersion: v1
 kind: PersistentVolume
 metadata:
-  name: arxmcp-data
+  name: corpus-data
   labels:
-    app.kubernetes.io/name: arxmcp
+    app.kubernetes.io/name: corpus
 spec:
   capacity:
     storage: 20Gi
@@ -25,25 +25,25 @@ spec:
   storageClassName: ""
   claimRef:
     namespace: corpus
-    name: arxmcp-data
+    name: corpus-data
   hostPath:
-    path: /srv/platform/arxmcp
+    path: /srv/platform/corpus
     type: Directory
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: arxmcp-data
+  name: corpus-data
   namespace: corpus
   labels:
-    app.kubernetes.io/name: arxmcp
+    app.kubernetes.io/name: corpus
 spec:
   accessModes:
     - ReadWriteOnce
   # Empty class and an explicit volumeName: bind to the PV above, never to
   # a dynamically provisioned one (local-path on k3s, standard on kind).
   storageClassName: ""
-  volumeName: arxmcp-data
+  volumeName: corpus-data
   resources:
     requests:
       storage: 20Gi

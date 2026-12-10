@@ -18,7 +18,7 @@ if [ -n "$(git -C "$REPO_ROOT" status --porcelain)" ]; then
   exit 1
 fi
 TAG="git-$(git -C "$REPO_ROOT" rev-parse --short=12 HEAD)"
-IMAGE="$REGISTRY/arxmcp-server:$TAG"
+IMAGE="$REGISTRY/corpus-server:$TAG"
 
 if ! curl -fsS -o /dev/null "http://$REGISTRY/v2/"; then
   echo "ERROR: no registry answering at http://$REGISTRY/v2/" >&2
@@ -30,4 +30,4 @@ docker push "$IMAGE"
 
 echo
 echo "Pushed $IMAGE. Pin it in the overlay that deploys deploy/k8s:"
-echo "  kustomize edit set image localhost:5000/arxmcp-server=$IMAGE"
+echo "  kustomize edit set image localhost:5000/corpus-server=$IMAGE"

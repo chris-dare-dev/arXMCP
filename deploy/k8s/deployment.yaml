@@ -1,11 +1,11 @@
-# The arXMCP server: one replica of the image built from deploy/Dockerfile.server.
+# The corpus server: one replica of the image built from deploy/Dockerfile.server.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: arxmcp-server
+  name: corpus-server
   namespace: corpus
   labels:
-    app.kubernetes.io/name: arxmcp
+    app.kubernetes.io/name: corpus
     app.kubernetes.io/component: server
 spec:
   replicas: 1
@@ -15,20 +15,20 @@ spec:
     type: Recreate
   selector:
     matchLabels:
-      app.kubernetes.io/name: arxmcp
+      app.kubernetes.io/name: corpus
       app.kubernetes.io/component: server
   template:
     metadata:
       labels:
-        app.kubernetes.io/name: arxmcp
+        app.kubernetes.io/name: corpus
         app.kubernetes.io/component: server
     spec:
       # The server makes no Kubernetes API calls.
       automountServiceAccountToken: false
       # Kubernetes would otherwise inject <SERVICE>_SERVICE_HOST-style variables
-      # for every Service in the namespace. A Service named arxmcp-server yields
-      # ARXMCP_SERVER_*, and the server refuses to start on an unknown
-      # ARXMCP_* variable.
+      # for every Service in the namespace. The server reads none of them, and a
+      # Service whose name starts with arxmcp- yields ARXMCP_* variables, which
+      # stop the server at startup.
       enableServiceLinks: false
       # Long enough for the server's 30 s shutdown drain.
       terminationGracePeriodSeconds: 45
@@ -43,14 +43,14 @@ spec:
         - name: server
           # Pushed to the node's local registry by scripts/push-image.sh. The
           # overlay pins the tag that script prints; dev is only a placeholder.
-          image: localhost:5000/arxmcp-server:dev
+          image: localhost:5000/corpus-server:dev
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 7733
           envFrom:
             - configMapRef:
-                name: arxmcp-server-env
+                name: corpus-server-env
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -114,7 +114,7 @@ spec:
       volumes:
         - name: data
           persistentVolumeClaim:
-            claimName: arxmcp-data
+            claimName: corpus-data
         # The only other writable path under readOnlyRootFilesystem.
         - name: tmp
           emptyDir:

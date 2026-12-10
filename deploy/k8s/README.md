@@ -1,4 +1,4 @@
-# arXMCP on a single-node Kubernetes cluster
+# corpus on a single-node Kubernetes cluster
 
 A kustomize base that runs the image built from
 [`../Dockerfile.server`](../Dockerfile.server) as an always-on service in the
@@ -12,11 +12,11 @@ overlay outside this repository deploys it.
 |---|---|
 | `kustomization.yaml` | lists the manifests; maps the image to the local registry |
 | `configmap.yaml` | server environment: bind, allowed Host names, offline model cache |
-| `volume.yaml` | static hostPath PersistentVolume at `/srv/platform/arxmcp` (an overlay may move it) and its claim |
+| `volume.yaml` | static hostPath PersistentVolume at `/srv/platform/corpus` (an overlay may move it) and its claim |
 | `deployment.yaml` | one replica, read-only root, three probes, 3Gi request / 4Gi limit; meets Pod Security `restricted` |
-| `service.yaml` | ClusterIP `arxmcp-server:7733` for the cluster; NodePort `30733` for the host |
+| `service.yaml` | ClusterIP `corpus-server:7733` for the cluster; NodePort `30733` for the host |
 | `networkpolicy.yaml` | ingress on 7733 from `formal` and `agents`, and from `lab` pods labelled `platform/d2: retrieval` |
-| `scripts/push-image.sh` | builds the image and pushes `localhost:5000/arxmcp-server:git-<sha>` |
+| `scripts/push-image.sh` | builds the image and pushes `localhost:5000/corpus-server:git-<sha>` |
 
 ## What the cluster must provide
 
@@ -24,7 +24,7 @@ overlay outside this repository deploys it.
   from over plain HTTP. On k3s, a mirror for `localhost:5000` in
   `/etc/rancher/k3s/registries.yaml`; on kind, a registry container on the
   kind network and a containerd `hosts.toml` for `localhost:5000`.
-- **The data directory `/srv/platform/arxmcp`** on the node, owned by UID 1000
+- **The data directory `/srv/platform/corpus`** on the node, owned by UID 1000
   and seeded before the first start (below). On kind, map it into the node
   container with `extraMounts`.
 - **NodePorts confined to loopback.** On k3s, start the server with
@@ -45,7 +45,7 @@ overlay outside this repository deploys it.
 The directory holds what the server's `var/arxmcp` holds, plus the model:
 
 ```
-/srv/platform/arxmcp/
+/srv/platform/corpus/
   cache/notebooks.db
   notebooks/<slug>/lancedb/        the corpus to serve
   hf-cache/hub/models--BAAI--bge-m3/   BGE-M3 at the pinned commit
@@ -65,12 +65,12 @@ In the overlay, pin that tag and choose the corpus:
 
 ```yaml
 resources:
-  - <relative path to arXMCP>/deploy/k8s
+  - <relative path to corpus>/deploy/k8s
 images:
-  - name: localhost:5000/arxmcp-server
+  - name: localhost:5000/corpus-server
     newTag: git-<sha>
 patches:
-  - target: {kind: ConfigMap, name: arxmcp-server-env}
+  - target: {kind: ConfigMap, name: corpus-server-env}
     patch: |
       - op: add
         path: /data/ARXMCP_NOTEBOOK
@@ -78,14 +78,15 @@ patches:
 ```
 
 From the host the server answers on `http://127.0.0.1:30733/mcp/`; from the
-cluster on `http://arxmcp-server.corpus.svc:7733/mcp/`.
+cluster on `http://corpus-server.corpus.svc:7733/mcp/`.
 
 ## Constraints baked in
 
 - The server checks the `Host` header on every route. The probes send
   `Host: 127.0.0.1:7733`, because kubelet's default is the pod IP, and the
   Service's DNS names are in `ARXMCP_ALLOWED_HOSTS`.
-- `enableServiceLinks: false`: otherwise Kubernetes injects `ARXMCP_SERVER_*`
-  variables for the `arxmcp-server` Service, and the server refuses to start
-  on unknown `ARXMCP_*` variables.
+- `enableServiceLinks: false`: otherwise Kubernetes injects variables for
+  every Service in the namespace. The server reads none of them, and a Service
+  whose name starts with `arxmcp-` yields `ARXMCP_*` variables, on which the
+  server refuses to start.
 - `tests/test_k8s_manifests.py` checks these invariants without a cluster.

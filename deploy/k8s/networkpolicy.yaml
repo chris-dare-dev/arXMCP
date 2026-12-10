@@ -13,14 +13,14 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: arxmcp-server-ingress
+  name: corpus-server-ingress
   namespace: corpus
   labels:
-    app.kubernetes.io/name: arxmcp
+    app.kubernetes.io/name: corpus
 spec:
   podSelector:
     matchLabels:
-      app.kubernetes.io/name: arxmcp
+      app.kubernetes.io/name: corpus
       app.kubernetes.io/component: server
   policyTypes:
     - Ingress

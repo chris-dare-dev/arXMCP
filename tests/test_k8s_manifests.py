@@ -26,7 +26,7 @@ K8S_DIR = REPO_ROOT / "deploy" / "k8s"
 
 NAMESPACE = "corpus"
 #: The local registry every node pulls from.
-IMAGE_REPOSITORY = "localhost:5000/arxmcp-server"
+IMAGE_REPOSITORY = "localhost:5000/corpus-server"
 #: Container port the server listens on (src/arxmcp/settings/config.py DEFAULT_BIND_PORT).
 SERVER_PORT = 7733
 #: NodePort for clients on the host and the tailnet.
@@ -149,8 +149,9 @@ def test_allowed_hosts_cover_the_cluster_service_names() -> None:
 
 
 def test_pod_gets_no_injected_service_variables() -> None:
-    """Service links would inject ARXMCP_SERVER_* variables for the
-    arxmcp-server Service, which the server rejects at startup."""
+    """Service links would inject variables for every Service in the
+    namespace, and one named arxmcp-* yields ARXMCP_* variables, which the
+    server rejects at startup."""
     assert _pod_spec().get("enableServiceLinks") is False
 
 

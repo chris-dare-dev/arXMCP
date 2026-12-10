@@ -10,10 +10,10 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: arxmcp-server-env
+  name: corpus-server-env
   namespace: corpus
   labels:
-    app.kubernetes.io/name: arxmcp
+    app.kubernetes.io/name: corpus
 data:
   # The pod must listen on its own address for the Service to reach it, and
   # the server refuses a non-loopback bind unless the second flag is set.
@@ -25,7 +25,7 @@ data:
   # which is how clients in other namespaces call it. They open /mcp as well
   # as the health and metrics routes. Clients on the host use loopback, which
   # is always accepted. A name the cluster adds later goes here too.
-  ARXMCP_ALLOWED_HOSTS: '["arxmcp-server","arxmcp-server.corpus","arxmcp-server.corpus.svc","arxmcp-server.corpus.svc.cluster.local"]'
+  ARXMCP_ALLOWED_HOSTS: '["corpus-server","corpus-server.corpus","corpus-server.corpus.svc","corpus-server.corpus.svc.cluster.local"]'
   # BGE-M3 is read from the data volume and never downloaded: the volume is
   # seeded with hf-cache/hub/models--BAAI--bge-m3 at the pinned commit, and a
   # missing model fails startup instead of pulling 2.3 GB from the network.
