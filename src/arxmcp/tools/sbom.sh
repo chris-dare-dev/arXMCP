@@ -170,7 +170,7 @@ echo "[2/2] syft — server image SBOM"
 echo "      image:  $IMG_TAG"
 echo "      output: $IMG_SBOM"
 
-if ! docker build -t "$IMG_TAG" -f "$REPO_ROOT/docker/Dockerfile.server" "$REPO_ROOT"; then
+if ! docker build -t "$IMG_TAG" -f "$REPO_ROOT/deploy/Dockerfile.server" "$REPO_ROOT"; then
     echo "error: docker build failed for $IMG_TAG" >&2
     exit 3
 fi
