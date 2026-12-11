@@ -349,11 +349,11 @@ class TestBatchFetch:
         import arxmcp.server.handlers.chunk as chunk_mod
         from arxmcp.server.proof_linkage import MAX_REFERENCED, REF_BODY_MAX_CHARS
 
-        def _full_counterparts(table, row):
+        def _full_counterparts(passages, chunk):
             return {
                 "referenced_chunks": [
                     {
-                        "chunk_id": f"{row['chunk_id'][:-1]}{k}",
+                        "chunk_id": f"{chunk.chunk_id[:-1]}{k}",
                         "kind": "proof",
                         "theorem_label": None,
                         "theorem_name": None,

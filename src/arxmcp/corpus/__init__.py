@@ -122,6 +122,7 @@ from arxmcp.corpus.paper_metadata_store import (
     PaperMetadataStore,
 )
 from arxmcp.corpus.passages import (
+    PASSAGE_COLUMNS,
     RESTRICTED_LICENSE_STATUSES,
     UNKNOWN_REVISION,
     Ambiguous,
@@ -227,6 +228,7 @@ __all__ = [
     "MAX_TOKENS",
     "NOTEBOOKS_BASE",
     "PAPER_METADATA_DB_FILENAME",
+    "PASSAGE_COLUMNS",
     "RAW_SOURCE_STATUS_PRESENT",
     "RAW_SOURCE_STATUS_UNAVAILABLE",
     "RESTRICTED_LICENSE_STATUSES",

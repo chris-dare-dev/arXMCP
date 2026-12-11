@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import json
 import re
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Final
@@ -58,6 +58,17 @@ UNKNOWN_REVISION: Final[str] = "unknown"
 RESTRICTED_LICENSE_STATUSES: Final[frozenset[str]] = frozenset(
     {LICENSE_STATUS_NOT_ALLOWLISTED_OPEN}
 )
+
+#: The stored columns a :class:`Passage` is read from. Only these are
+#: converted out of Arrow: a row also carries three 1024-float vector
+#: columns, which no passage reads.
+PASSAGE_COLUMNS: Final[frozenset[str]] = frozenset({
+    "chunk_id", "paper_id", "kind", "body_text", "section_path",
+    "theorem_label", "theorem_name", "printed_number", "part_index",
+    "part_count", "page_start", "page_end", "source_kind",
+    "source_revision_id", "source_span", "license", "license_ref",
+    "chunker_version", "embedder_version", "preamble_ref", "truncated",
+})
 
 _PROOF_KIND: Final[str] = "proof"
 _TEXT_HASH_RE: Final = re.compile(r"[0-9a-f]{64}")
@@ -434,17 +445,25 @@ class PassageReader:
 
     # -- reads ---------------------------------------------------------------
 
-    def get(self, chunk_ids: Sequence[str]) -> dict[str, Passage]:
+    def get(
+        self, chunk_ids: Sequence[str], *, columns: Sequence[str] | None = None
+    ) -> dict[str, Passage]:
         """The passages with these ids, keyed by id, in one query. An id
-        not in the table is absent from the result."""
+        not in the table is absent from the result.
+
+        ``columns`` limits the read to those columns (``chunk_id`` is always
+        read), for a caller that needs a few fields of many rows and not
+        the vector columns; the other fields of its passages are ``None``,
+        so it must not read them.
+        """
         if not chunk_ids:
             return {}
-        arrow = (
-            self._table.search()
-            .where(f"chunk_id IN ({_quoted_list(chunk_ids)})", prefilter=True)
-            .limit(len(chunk_ids))
-            .to_arrow()
+        query = self._table.search().where(
+            f"chunk_id IN ({_quoted_list(chunk_ids)})", prefilter=True
         )
+        if columns is not None:
+            query = query.select(["chunk_id", *(c for c in columns if c != "chunk_id")])
+        arrow = query.limit(len(chunk_ids)).to_arrow()
         return {p.chunk_id: p for p in self.passages(arrow)}
 
     def passages(self, arrow: Any) -> list[Passage]:
@@ -452,7 +471,7 @@ class PassageReader:
         as passages, in row order. Rows without a chunk id are skipped."""
         return [
             Passage.from_row(row, corpus_version=self._corpus_version)
-            for row in arrow_rows(arrow)
+            for row in arrow_rows(arrow, PASSAGE_COLUMNS)
             if row.get("chunk_id") is not None
         ]
 
@@ -497,7 +516,8 @@ class PassageReader:
         located passage has it, the answer is :class:`Found`, or
         :class:`Moved` when its stored parse digest differs from the cited
         one. If not, the cited text is looked for in the whole work: found
-        once, it is :class:`Moved`; found nowhere, :class:`Missing`.
+        once, it is :class:`Moved`; more than once, :class:`Ambiguous`;
+        nowhere, :class:`Missing`.
 
         Raises ``ValueError`` for a malformed locator or anchor, which is
         a caller's error, not an absence.
@@ -622,12 +642,17 @@ class PassageReader:
 # ---------------------------------------------------------------------------
 
 
-def arrow_rows(arrow: Any) -> list[dict[str, Any]]:
+def arrow_rows(
+    arrow: Any, columns: Collection[str] | None = None
+) -> list[dict[str, Any]]:
     """Every row of an Arrow table as a dict, column-wise then transposed,
-    so a 0-row table yields ``[]``."""
+    so a 0-row table yields ``[]``. With ``columns``, only those of them
+    the table has are converted."""
     if arrow is None or arrow.num_rows == 0:
         return []
-    names = arrow.column_names
+    names = [
+        n for n in arrow.column_names if columns is None or n in columns
+    ]
     cols = {name: arrow.column(name).to_pylist() for name in names}
     return [{name: cols[name][i] for name in names} for i in range(arrow.num_rows)]
 
@@ -739,6 +764,7 @@ def _candidate(parts: tuple[Passage, ...]) -> Candidate:
 
 
 __all__ = [
+    "PASSAGE_COLUMNS",
     "RESTRICTED_LICENSE_STATUSES",
     "UNKNOWN_REVISION",
     "Ambiguous",

@@ -30,6 +30,7 @@ from arxmcp.corpus import (
     PassageReader,
     Restricted,
     TextHashLocator,
+    arrow_rows,
     compute_chunk_id,
     compute_textbook_chunk_id,
     normalized_text_hash,
@@ -118,6 +119,23 @@ class TestGet:
 
     def test_no_ids_reads_nothing(self, tmp_path: Path) -> None:
         assert _reader(tmp_path, [PROP_8_1]).get([]) == {}
+
+    def test_a_projected_read_fills_only_the_columns_asked_for(
+        self, tmp_path: Path
+    ) -> None:
+        row = {**PROP_8_1, "license_ref": "eligible"}
+        got = _reader(tmp_path, [row]).get([row["chunk_id"]], columns=["body_text"])
+        p = got[row["chunk_id"]]
+        assert p.text == row["body_text"]
+        assert p.printed_number is None  # not read
+        assert p.license_ref is None  # not read
+
+    def test_rows_convert_only_the_named_columns(self) -> None:
+        arrow = pa.table({"chunk_id": ["c"], "body_text": ["t"], "vec": [[0.5] * 4]})
+        assert arrow_rows(arrow, {"chunk_id", "body_text", "absent"}) == [
+            {"chunk_id": "c", "body_text": "t"}
+        ]
+        assert arrow_rows(arrow)[0]["vec"] == [0.5] * 4
 
 
 class TestPassageReadings:
