@@ -76,7 +76,13 @@ from typing import Annotated, Any, Literal
 from mcp.types import CallToolResult, ResourceLink, TextContent
 from pydantic import AnyUrl, Field
 
-from arxmcp.corpus import ALLOWED_KINDS, is_valid_paper_id
+from arxmcp.corpus import (
+    ALLOWED_KINDS,
+    PASSAGE_COLUMNS,
+    Passage,
+    arrow_rows,
+    is_valid_paper_id,
+)
 from arxmcp.server.cache import Tier2Match, get_cache
 from arxmcp.server.handlers.corpus_route import parse_notebook, resolve_corpus
 from arxmcp.server.metadata_enrich import enrich_rows_with_titles
@@ -1097,38 +1103,17 @@ def _build_content_blocks(structured: dict[str, Any]) -> list[Any]:
 def _arrow_to_rows(arrow) -> list[dict[str, Any]]:  # noqa: ANN001
     """Convert a LanceDB Arrow result to per-row dicts with the v1
     result fields. ``score = 1 - _distance / 2`` for L2-normalized
-    BGE-M3 vectors yields cosine similarity in [0, 1]."""
-    cids = arrow.column("chunk_id").to_pylist()
-    paper_ids = arrow.column("paper_id").to_pylist()
-    section_paths = arrow.column("section_path").to_pylist()
-    theorem_names = arrow.column("theorem_name").to_pylist()
-    theorem_labels = arrow.column("theorem_label").to_pylist()
-    body_texts = arrow.column("body_text").to_pylist()
-    distances = arrow.column("_distance").to_pylist()
-    # textbook-ingest-m9 / e4: surface source_kind in the result
-    # envelope so an operator sees ``source_kind="textbook"`` on
-    # textbook chunks. The column is always present on a migrated
-    # chunks table (m2 backfills legacy rows to "arxiv"); fall back to
-    # "arxiv" defensively if a NULL slips through (matches the m2
-    # migration default), never KeyError.
-    #
-    # notebook-retrieval-m2 (fork A): per-notebook lancedb tables were
-    # ingested BEFORE the m9 source_kind migration, so the COLUMN itself
-    # may be absent (not just NULL). Fork A is the first path to run the
-    # ANN over those tables, so guard the column read: when absent,
-    # synthesize an all-None list (the per-row ``"arxiv"`` fallback below
-    # then applies) rather than raising on ``arrow.column(...)``.
-    if "source_kind" in arrow.schema.names:
-        source_kinds = arrow.column("source_kind").to_pylist()
-    else:
-        source_kinds = [None] * arrow.num_rows
+    BGE-M3 vectors yields cosine similarity in [0, 1].
+
+    The ANN query already returns whole rows, so there is no second fetch
+    by chunk id: each row is read as a :class:`~arxmcp.corpus.Passage`,
+    the record ``PassageReader.get`` returns, and the result fields come
+    from it."""
     rows = []
-    for cid, pid, sp, tn, tl, bt, dist, sk in zip(
-        cids, paper_ids, section_paths, theorem_names, theorem_labels, body_texts,
-        distances, source_kinds, strict=True,
-    ):
-        if cid is None:
+    for row in arrow_rows(arrow, PASSAGE_COLUMNS | {"_distance"}):
+        if row.get("chunk_id") is None:
             continue
+        passage = Passage.from_row(row, corpus_version=None)
         # F7 fix from the E06_S03 critique: dropped the
         # hardcoded ``version: 1`` field. The chunks schema has no
         # paper-version column; the prior code emitted a literal
@@ -1138,15 +1123,23 @@ def _arrow_to_rows(arrow) -> list[dict[str, Any]]:  # noqa: ANN001
         # it parse it from there.
         rows.append(
             {
-                "chunk_id": cid,
-                "label": _format_label(tn, tl),
-                "paper_id": pid,
-                "score": _distance_to_score(dist),
-                "section_path": list(sp) if sp is not None else [],
-                "snippet": _snippet(bt),
-                # e4: source_kind tag. Defensive "arxiv" fallback for a
-                # NULL (shouldn't occur post-m2 migration backfill).
-                "source_kind": sk if sk is not None else "arxiv",
+                "chunk_id": passage.chunk_id,
+                "label": _format_label(passage.name, passage.label),
+                "paper_id": passage.work,
+                "score": _distance_to_score(row.get("_distance")),
+                "section_path": list(passage.section_path),
+                "snippet": _snippet(passage.text),
+                # textbook-ingest-m9 / e4: surface source_kind so an
+                # operator sees ``source_kind="textbook"`` on textbook
+                # chunks. A migrated table always has the column (m2
+                # backfills legacy rows to "arxiv"); per-notebook tables
+                # ingested before the m9 migration lack it, and
+                # ``Passage.from_row`` reads an absent column as ``None``.
+                # Either way the row falls back to "arxiv", the m2
+                # migration default, rather than raising.
+                "source_kind": passage.source_kind
+                if passage.source_kind is not None
+                else "arxiv",
             }
         )
     return rows

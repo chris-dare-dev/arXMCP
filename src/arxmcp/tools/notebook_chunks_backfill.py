@@ -113,12 +113,10 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import hashlib
 import json
 import logging
 import re
 import sys
-import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -144,6 +142,7 @@ from arxmcp.corpus import (
     DocumentsStore,
     NotebookError,
     compute_chunk_id,
+    normalized_text_hash,
     notebook_dir,
     notebook_lancedb_path,
     validate_slug,
@@ -229,17 +228,10 @@ def _revision_id(rec: DocumentRecord) -> str:
 
 
 def _normalized_text_hash(body_text: str) -> str:
-    """The authoritative ``source_span`` ``txt`` key.
-
-    ``sha256(NFC(whitespace-collapsed body_text))`` — a PURE function of the
-    stored ``body_text`` column (spike-3's paragraph-grain resolving key). The
-    whitespace collapse mirrors ``_element_text``'s own ``" ".join(split())``;
-    the NFC step matches the ``compute_chunk_id`` cross-host discipline so the
-    hash is stable even when the HTML parser emitted NFD bytes.
-    """
-    collapsed = " ".join(body_text.split())
-    normalized = unicodedata.normalize("NFC", collapsed)
-    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    """The authoritative ``source_span`` ``txt`` key, defined once in
+    :func:`arxmcp.corpus.normalized_text_hash` so the passage reader that
+    resolves by it computes the same value this backfill writes."""
+    return normalized_text_hash(body_text)
 
 
 def _source_span_json(rev16: str, body_text: str, element_id: str = "") -> str:

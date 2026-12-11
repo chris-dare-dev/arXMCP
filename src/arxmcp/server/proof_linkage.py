@@ -53,6 +53,8 @@ from __future__ import annotations
 import logging
 from typing import Any, Final
 
+from arxmcp.corpus import Passage, PassageReader
+
 logger = logging.getLogger(__name__)
 
 #: ``kind`` of a proof window.
@@ -184,22 +186,22 @@ def _outcome(
     }
 
 
-def _shape(row: dict[str, Any]) -> dict[str, Any]:
-    """Project a counterpart row into the served shape.
+def _shape(passage: Passage) -> dict[str, Any]:
+    """Project a counterpart passage into the served shape.
 
     ``body_text`` is returned RAW and length-capped here. The caller
     sanitizes and wraps it on the way out, so referenced bodies go
     through the identical Threat-2 path as the primary chunk body —
     doing it here would either duplicate that logic or (worse) skip it.
     """
-    body = row.get("body_text") or ""
+    body = passage.text
     truncated = len(body) > REF_BODY_MAX_CHARS
     out = {
-        "chunk_id": row.get("chunk_id"),
-        "kind": row.get("kind"),
-        "theorem_label": row.get("theorem_label"),
-        "theorem_name": row.get("theorem_name"),
-        "section_path": list(row.get("section_path") or []),
+        "chunk_id": passage.chunk_id,
+        "kind": passage.kind,
+        "theorem_label": passage.label,
+        "theorem_name": passage.name,
+        "section_path": list(passage.section_path),
         "body_text": body[:REF_BODY_MAX_CHARS] if truncated else body,
     }
     if truncated:
@@ -209,17 +211,18 @@ def _shape(row: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
-def resolve_referenced(table, chunk: dict[str, Any]) -> dict[str, Any]:  # noqa: ANN001
+def resolve_referenced(passages: PassageReader, chunk: Passage) -> dict[str, Any]:
     """Resolve the statement/proof counterpart(s) of ``chunk``.
 
-    Pure lookup over ``table``; never raises for a data-shaped miss —
-    every "no answer" is one of the four §5a epistemic outcomes. An
-    operational failure (a broken table handle) propagates to the
-    caller, which is the separate lane §5b requires.
+    Pure lookup over the table ``passages`` reads; never raises for a
+    data-shaped miss — every "no answer" is one of the four §5a epistemic
+    outcomes. An operational failure (a broken table handle) propagates to
+    the caller, which is the separate lane §5b requires.
     """
-    kind = chunk.get("kind") or ""
-    paper_id = chunk.get("paper_id") or ""
-    label = chunk.get("theorem_label")
+    table = passages.table
+    kind = chunk.kind or ""
+    paper_id = chunk.work or ""
+    label = chunk.label
 
     is_proof = kind == PROOF_KIND
     is_stmt = kind in PROOF_PAIRING_STMT_KINDS
@@ -250,14 +253,14 @@ def resolve_referenced(table, chunk: dict[str, Any]) -> dict[str, Any]:  # noqa:
             f"paper_id = '{esc_paper}' AND {kind_pred} "
             f"AND theorem_label = '{esc_label}'"
         )
-        rows = _rows(_query(table, where, _REF_COLUMNS, MAX_REFERENCED))
+        found = passages.passages(_query(table, where, _REF_COLUMNS, MAX_REFERENCED))
         # Self-exclusion: a statement and its proof never share a
         # chunk_id (ids are content hashes), but a defensive filter keeps
         # a degenerate row from being returned as its own counterpart.
-        rows = [r for r in rows if r.get("chunk_id") != chunk.get("chunk_id")]
-        if rows:
+        found = [p for p in found if p.chunk_id != chunk.chunk_id]
+        if found:
             return _outcome(
-                [_shape(r) for r in rows],
+                [_shape(p) for p in found],
                 direction=direction,
                 match_basis="theorem_label",
                 outcome="resolved",
@@ -271,7 +274,7 @@ def resolve_referenced(table, chunk: dict[str, Any]) -> dict[str, Any]:  # noqa:
     # theorem_label is NULL. Pull the paper's unlabeled chunks and decide
     # whether this section's pairing is unambiguous. See the module
     # docstring for why document adjacency is NOT available here.
-    section_path = list(chunk.get("section_path") or [])
+    section_path = list(chunk.section_path)
     if not section_path:
         # No label AND no section breadcrumb: nothing to scope by.
         return _outcome(
@@ -325,29 +328,22 @@ def resolve_referenced(table, chunk: dict[str, Any]) -> dict[str, Any]:  # noqa:
         )
 
     ids = [str(r.get("chunk_id")) for r in counterparts if r.get("chunk_id")]
-    ids = [i for i in ids if i != chunk.get("chunk_id")][:MAX_REFERENCED]
+    ids = [i for i in ids if i != chunk.chunk_id][:MAX_REFERENCED]
     if not ids:
         return _outcome(
             [], direction=direction, match_basis="section_scope",
             outcome="not-in-corpus",
         )
 
-    id_list = ", ".join(f"'{escape_lance_str(i)}'" for i in ids)
-    hydrated = _rows(
-        _query(
-            table,
-            f"chunk_id IN ({id_list})",
-            _REF_COLUMNS,
-            MAX_REFERENCED,
-        )
-    )
+    found_by_id = passages.get(ids, columns=_REF_COLUMNS)
+    hydrated = [found_by_id[i] for i in ids if i in found_by_id]
     if not hydrated:
         return _outcome(
             [], direction=direction, match_basis="section_scope",
             outcome="not-in-corpus",
         )
     return _outcome(
-        [_shape(r) for r in hydrated],
+        [_shape(p) for p in hydrated],
         direction=direction,
         match_basis="section_scope",
         outcome="resolved",

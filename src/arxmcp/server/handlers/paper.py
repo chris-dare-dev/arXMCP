@@ -51,6 +51,7 @@ from pydantic import Field
 from arxmcp.server.handlers.corpus_route import (
     NOTEBOOK_ARG_DESCRIPTION,
     parse_notebook,
+    passage_reader,
     resolve_corpus,
 )
 from arxmcp.server.observability.sanitize import sanitize_retrieved_text
@@ -68,9 +69,6 @@ from arxmcp.server.tools import (
 )
 
 logger = logging.getLogger(__name__)
-
-#: The only chunk columns ``get_paper`` reads; the row count comes free.
-_PAPER_CHUNK_COLUMNS = ["section_path", "chunker_version", "embedder_version"]
 
 
 def hydrated_paper_fields(record: Any) -> dict[str, Any] | None:
@@ -126,8 +124,8 @@ def _cap(payload: dict[str, Any]) -> dict[str, Any]:
     return structured
 
 
-#: Source kinds ``get_paper`` serves (corpus#209). Both: the handler reads
-#: the chunks table through an escaped ``paper_id =`` predicate, which is
+#: Source kinds ``get_paper`` serves (corpus#209). Both: the passage reader
+#: summarizes a work through an escaped ``paper_id =`` predicate, which is
 #: kind-agnostic, and the ``textbook:`` slug grammar admits only
 #: ``[a-z0-9-]`` after the colon — no quote, dot or separator that could
 #: reach the predicate or a path.
@@ -176,17 +174,15 @@ async def handle_get_paper(
     r = get_resources()
     route = await resolve_corpus(r, notebook_slug, arg="notebook")
 
-    # LanceDB has no group-by, so pull the paper's rows and aggregate
-    # here. Only the columns read below: without a select, every row
-    # carries both 1024-float embedding columns and the full body text.
-    # The count comes first and sets the limit, so a book with many
-    # chunks is counted and summarised in full rather than at a cap.
-    paper_filter = f"paper_id = '{_escape(paper_id)}'"
-    chunk_count, arrow = await asyncio.to_thread(
-        _paper_summary_rows, route.table, paper_filter
+    # The reader counts the paper's chunks and reads only the summary
+    # columns of every one of them, so a book with many chunks is
+    # summarised in full rather than at a cap. A blocking LanceDB read,
+    # so off the event loop.
+    summary = await asyncio.to_thread(
+        passage_reader(r, route).summarize, paper_id
     )
 
-    if chunk_count == 0:
+    if summary is None:
         return envelope(
             _cap(
                 {
@@ -199,22 +195,15 @@ async def handle_get_paper(
             override_corpus_version=route.corpus_version,
         )
 
-    section_first = set()
-    for sp in arrow.column("section_path").to_pylist():
-        if sp:
-            section_first.add(sp[0])
-    chunker_versions = arrow.column("chunker_version").to_pylist()
-    embedder_versions = arrow.column("embedder_version").to_pylist()
-
     paper = {
         "abstract": None,
         "authors": None,
         "categories": None,
-        "chunk_count": chunk_count,
-        "chunker_version": chunker_versions[0] if chunker_versions else None,
-        "embedder_version": embedder_versions[0] if embedder_versions else None,
+        "chunk_count": summary.chunk_count,
+        "chunker_version": summary.chunker_version,
+        "embedder_version": summary.embedder_version,
         "paper_id": paper_id,
-        "section_count": len(section_first),
+        "section_count": summary.section_count,
         "title": None,
         "year": None,
     }
@@ -264,22 +253,3 @@ async def handle_get_paper(
                 for a in capped_paper["authors"]
             ]
     return envelope(structured, override_corpus_version=route.corpus_version)
-
-
-def _paper_summary_rows(table: Any, paper_filter: str) -> tuple[int, Any]:
-    """The paper's chunk count and its summary columns, read off the loop."""
-    chunk_count = table.count_rows(paper_filter)
-    if chunk_count == 0:
-        return 0, None
-    arrow = (
-        table.search()
-        .where(paper_filter, prefilter=True)
-        .select(_PAPER_CHUNK_COLUMNS)
-        .limit(chunk_count)
-        .to_arrow()
-    )
-    return chunk_count, arrow
-
-
-def _escape(s: str) -> str:
-    return s.replace("'", "''")

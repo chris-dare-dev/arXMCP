@@ -18,6 +18,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from arxmcp.corpus import PassageReader
+
 #: The ``notebook`` argument's description in ``tools/list``. One string
 #: for every tool that takes it, so the argument reads the same everywhere.
 NOTEBOOK_ARG_DESCRIPTION = (
@@ -81,3 +83,17 @@ async def resolve_corpus(r: Any, notebook: str | None, *, arg: str) -> CorpusRou
     return CorpusRoute(
         table=table, corpus_version=corpus_info.version, notebook=notebook
     )
+
+
+def passage_reader(r: Any, route: CorpusRoute) -> PassageReader:
+    """The passage reader over the table ``route`` reads.
+
+    ``Resources`` opened that table through ``arxmcp.corpus.reader`` at the
+    version its marker names, so the reader wraps it rather than opening it
+    again; its passages carry the version the envelope echoes.
+    """
+    version = route.corpus_version
+    if version is None:
+        info = getattr(r, "corpus_info", None)
+        version = info.version if info is not None else None
+    return PassageReader(route.table, corpus_version=version)

@@ -1,4 +1,4 @@
-"""``get_chunk`` handler — direct LanceDB lookup by chunk_id.
+"""``get_chunk`` handler — lookup by chunk_id through the passage reader.
 
 The body-size cap (E06_S01 ``BodySizeCapMiddleware`` exempts
 ``/mcp``) is enforced per-handler via :func:`arxmcp.server.tools.enforce_byte_cap`
@@ -34,11 +34,12 @@ from typing import Annotated, Any
 
 from pydantic import Field
 
-from arxmcp.corpus import is_valid_chunk_id
+from arxmcp.corpus import Passage, PassageReader, is_valid_chunk_id
 from arxmcp.server.handlers.corpus_route import (
     NOTEBOOK_ARG_DESCRIPTION,
     CorpusRoute,
     parse_notebook,
+    passage_reader,
     resolve_corpus,
 )
 from arxmcp.server.observability.sanitize import sanitize_retrieved_text
@@ -146,12 +147,12 @@ def _get_chunks(
     batch: bool,
     include_referenced: bool,
 ) -> dict[str, Any]:
-    table = route.table
-    row_map = _fetch_chunk_rows(table, ids)
+    passages = passage_reader(r, route)
+    found = passages.get(ids)
     if not batch:
         return envelope(
             _build_chunk_result(
-                ids[0], row_map.get(ids[0]), include_referenced, table
+                ids[0], found.get(ids[0]), include_referenced, passages
             ),
             override_corpus_version=route.corpus_version,
         )
@@ -166,7 +167,7 @@ def _get_chunks(
         {
             "chunks": [
                 _build_chunk_result(
-                    cid, row_map.get(cid), include_referenced, table,
+                    cid, found.get(cid), include_referenced, passages,
                     byte_cap=per_elem_cap,
                 )
                 for cid in ids
@@ -196,46 +197,41 @@ async def read_chunk_in_full(chunk_id: str) -> dict[str, Any]:
 
 
 def _read_chunk_in_full(r: Any, chunk_id: str) -> dict[str, Any]:
-    row = _fetch_chunk_rows(r.chunks_table, [chunk_id]).get(chunk_id)
+    passages = passage_reader(
+        r, CorpusRoute(table=r.chunks_table, corpus_version=None, notebook=None)
+    )
     return envelope(
         _build_chunk_result(
-            chunk_id, row, False, r.chunks_table, byte_cap=sys.maxsize
+            chunk_id,
+            passages.get([chunk_id]).get(chunk_id),
+            False,
+            passages,
+            byte_cap=sys.maxsize,
         )
     )
 
 
-def _fetch_chunk_rows(table: Any, ids: list[str]) -> dict[str, Any]:
-    """One LanceDB lookup for all requested ids -> {chunk_id: row}.
-
-    A single ``chunk_id IN (...)`` query serves both the scalar path
-    (one id) and the batch path (up to 20), so a batch is one query.
-    """
-    ids_escaped = ", ".join(f"'{_escape_lance_str(c)}'" for c in ids)
-    arrow = (
-        table.search()
-        .where(f"chunk_id IN ({ids_escaped})", prefilter=True)
-        .limit(len(ids))
-        .to_arrow()
-    )
-    return {row["chunk_id"]: row for row in _arrow_all_rows(arrow)}
-
-
 def _build_chunk_result(
     chunk_id: str,
-    row: dict[str, Any] | None,
+    passage: Passage | None,
     include_referenced: bool,
-    table: Any,
+    passages: PassageReader,
     byte_cap: int | None = None,
 ) -> dict[str, Any]:
     """Build the per-chunk result object (used for both the scalar
-    return and each batch element). ``row is None`` -> a ``found:false``
-    object. Carries its own byte-cap / linkage / resource_link so a
-    batch element is self-contained. ``byte_cap`` overrides the global
-    per-response cap for a batch element (its share of the total); a
-    ``found:false`` batch element also carries ``chunk_id`` so a miss is
-    identifiable without positional bookkeeping. ``table`` is the corpus
-    the row came from; proof linkage is resolved within it."""
-    if row is None:
+    return and each batch element). ``passage is None`` -> a
+    ``found:false`` object. Carries its own byte-cap / linkage /
+    resource_link so a batch element is self-contained. ``byte_cap``
+    overrides the global per-response cap for a batch element (its share
+    of the total); a ``found:false`` batch element also carries
+    ``chunk_id`` so a miss is identifiable without positional
+    bookkeeping. ``passages`` reads the corpus the passage came from;
+    proof linkage is resolved within it.
+
+    Every field is the stored column, unchanged: the wire shape is pinned,
+    and a reading such as ``Passage.revision`` would turn a stored null
+    into a word."""
+    if passage is None:
         miss: dict[str, Any] = {
             "chunk": None,
             "found": False,
@@ -249,7 +245,7 @@ def _build_chunk_result(
     # AFTER the cap so the delimiter tags are not sliced off by the cap
     # path (which truncates ``body_text`` in-place when the structured
     # payload exceeds the cap).
-    raw_body = row["body_text"] or ""
+    raw_body = passage.text
     sanitized_body = sanitize_retrieved_text(raw_body)
     # license-serving-removal-m1: the served corpus is never redistributed,
     # so licensing gates NO serving decision — get_chunk returns the FULL
@@ -259,13 +255,13 @@ def _build_chunk_result(
     # size-based 256 KB byte-cap + resource_link path below, which is
     # unrelated to license. The ``license`` token is still surfaced as
     # informational provenance, never as a serving control.
-    license_token = row["license"] or ""
+    license_token = passage.license or ""
     chunk = {
         "body_text": sanitized_body,
-        "chunk_id": row["chunk_id"],
-        "chunker_version": row["chunker_version"],
-        "embedder_version": row["embedder_version"],
-        "kind": row["kind"],
+        "chunk_id": passage.chunk_id,
+        "chunker_version": passage.chunker_version,
+        "embedder_version": passage.embedder_version,
+        "kind": passage.kind,
         # Informational provenance only: the license token is surfaced so an
         # agent can see a chunk's license, but it never gates serving
         # (license-serving-removal-m1).
@@ -275,25 +271,25 @@ def _build_chunk_result(
         # informational only. No license value gates serving: the
         # owner-gated fail-closed cutover (source-truth-m4) was retired and
         # the truncation gate removed (license-serving-removal-m1).
-        "license_ref": row.get("license_ref"),
-        "paper_id": row["paper_id"],
-        "preamble_ref": row["preamble_ref"],
-        "printed_number": row.get("printed_number"),
-        "section_path": list(row["section_path"]) if row["section_path"] else [],
+        "license_ref": passage.license_ref,
+        "paper_id": passage.work,
+        "preamble_ref": passage.preamble_ref,
+        "printed_number": passage.printed_number,
+        "section_path": list(passage.section_path),
         # source-truth-m5: revision-grained provenance from the m2 chunks
-        # schema v2. Read via ``row.get`` (NOT ``row[...]``): the 2 live
-        # ``-pdfs`` notebooks are still on the pre-m2 21-column schema, so
-        # these columns are ABSENT from their Arrow rows and bracket-indexing
-        # would 500. An explicit ``null`` is the correct AC1 surface for
+        # schema v2. ``Passage.from_row`` reads a column a table lacks as
+        # ``None``: the 2 live ``-pdfs`` notebooks are still on the pre-m2
+        # 21-column schema, so these columns are ABSENT from their Arrow
+        # rows. An explicit ``null`` is the correct AC1 surface for
         # BOTH an unmigrated notebook AND a hydrated-but-abstained
         # ``source_span`` (the backfill couldn't re-anchor). Per §4.9 those
         # two epistemic states collapse to one ``null`` here — the
         # reason-code distinction lives only in m2's offline backfill
         # report, out of m5's serving scope.
-        "source_revision_id": row.get("source_revision_id"),
-        "source_span": row.get("source_span"),
-        "theorem_label": row["theorem_label"],
-        "theorem_name": row["theorem_name"],
+        "source_revision_id": passage.source_revision_id,
+        "source_span": passage.source_span,
+        "theorem_label": passage.label,
+        "theorem_name": passage.name,
         # source-truth-m5: INGEST-time provenance — was the STORED body
         # token-capped to STMT_MAX_TOKENS at chunk time (src/arxmcp/corpus/schema.py).
         # DISTINCT from the SERVING-time completeness flag: whether the
@@ -301,7 +297,7 @@ def _build_chunk_result(
         # (absent-when-false) ``body_truncated`` (the size-based byte-cap).
         # An agent must NOT read ``chunk.truncated`` to judge whether the
         # body it received is complete (they can disagree in both directions).
-        "truncated": row.get("truncated"),
+        "truncated": passage.truncated,
     }
 
     payload = {
@@ -318,7 +314,7 @@ def _build_chunk_result(
     # an undecidable unlabeled pairing reports ``ambiguous``, neither
     # collapsing into a silently empty list (trust-language-policy §5d).
     if include_referenced:
-        linkage = resolve_referenced(table, row)
+        linkage = resolve_referenced(passages, passage)
         # Threat 2: referenced bodies are author-controlled corpus text,
         # exactly like the primary body, so they take the same
         # sanitize-then-wrap path. Both steps happen here rather than in
@@ -365,20 +361,3 @@ def _build_chunk_result(
         # sufficient.
         structured["resource_link_uri"] = content_blocks[0]["uri"]
     return structured
-
-
-def _arrow_all_rows(arrow) -> list[dict[str, Any]]:  # noqa: ANN001
-    """Convert every row of an Arrow table to a list of dicts (batch
-    fetch). Column-wise then transposed, so a 0-row table yields []."""
-    if arrow.num_rows == 0:
-        return []
-    cols = {name: arrow.column(name).to_pylist() for name in arrow.column_names}
-    return [
-        {name: cols[name][i] for name in arrow.column_names}
-        for i in range(arrow.num_rows)
-    ]
-
-
-def _escape_lance_str(s: str) -> str:
-    """Escape single quotes for LanceDB SQL-style WHERE clauses."""
-    return s.replace("'", "''")

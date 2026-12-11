@@ -24,6 +24,7 @@ from typing import Any
 import pyarrow as pa
 import pytest
 
+from arxmcp.corpus import Passage, PassageReader
 from arxmcp.server.handlers.chunk import handle_get_chunk
 from arxmcp.server.proof_linkage import (
     MAX_REFERENCED,
@@ -154,6 +155,15 @@ def _col_type(name: str):
     return pa.list_(pa.utf8()) if name == "section_path" else pa.utf8()
 
 
+def _resolve(table: _FakeTable, row: dict[str, Any]) -> dict[str, Any]:
+    """Resolve ``row``'s counterparts as get_chunk does: through a passage
+    reader over the table, from the row read as a passage."""
+    return resolve_referenced(
+        PassageReader(table, corpus_version=1),
+        Passage.from_row(row, corpus_version=1),
+    )
+
+
 # ===========================================================================
 # AC1 — labeled statement resolves to its proof window(s)
 # ===========================================================================
@@ -166,7 +176,7 @@ class TestLabeledStatementToProof:
             _row(chunk_id="c-proof", kind="proof", theorem_label="Thmthm1"),
             _row(chunk_id="c-other", kind="proof", theorem_label="Thmthm2"),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"] == {
             "direction": "stmt_to_proof",
             "match_basis": "theorem_label",
@@ -181,7 +191,7 @@ class TestLabeledStatementToProof:
             _row(chunk_id="p1", kind="proof", theorem_label="L1"),
             _row(chunk_id="p2", kind="proof", theorem_label="L1"),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert {c["chunk_id"] for c in out["referenced_chunks"]} == {"p1", "p2"}
 
     def test_other_papers_never_match(self) -> None:
@@ -192,7 +202,7 @@ class TestLabeledStatementToProof:
                 paper_id="arxiv:2402.99999",
             ),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "not-in-corpus"
         assert out["referenced_chunks"] == []
 
@@ -202,7 +212,7 @@ class TestLabeledStatementToProof:
             _row(chunk_id="s", kind=kind, theorem_label="L1"),
             _row(chunk_id="p", kind="proof", theorem_label="L1"),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "resolved"
 
 
@@ -217,7 +227,7 @@ class TestProofToStatement:
             _row(chunk_id="c-stmt", kind="lemma", theorem_label="L7"),
             _row(chunk_id="c-proof", kind="proof", theorem_label="L7"),
         ])
-        out = resolve_referenced(t, t.rows[1])
+        out = _resolve(t, t.rows[1])
         assert out["linkage"]["direction"] == "proof_to_stmt"
         assert out["linkage"]["outcome"] == "resolved"
         assert [c["chunk_id"] for c in out["referenced_chunks"]] == ["c-stmt"]
@@ -228,7 +238,7 @@ class TestProofToStatement:
             _row(chunk_id="p1", kind="proof", theorem_label="L7"),
             _row(chunk_id="p2", kind="proof", theorem_label="L7"),
         ])
-        out = resolve_referenced(t, t.rows[1])
+        out = _resolve(t, t.rows[1])
         assert [c["chunk_id"] for c in out["referenced_chunks"]] == ["s"]
 
 
@@ -243,7 +253,7 @@ class TestSectionScopeFallback:
             _row(chunk_id="s", kind="stmt", section_path=["Intro"]),
             _row(chunk_id="p", kind="proof", section_path=["Intro"]),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"] == {
             "direction": "stmt_to_proof",
             "match_basis": "section_scope",
@@ -261,7 +271,7 @@ class TestSectionScopeFallback:
             _row(chunk_id="s2", kind="stmt", section_path=["S2"]),
             _row(chunk_id="p2", kind="proof", section_path=["S2"]),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "ambiguous"
         assert out["referenced_chunks"] == []
         # Specifically: it did NOT hand back the other theorem's proof.
@@ -274,13 +284,13 @@ class TestSectionScopeFallback:
             _row(chunk_id="s2", kind="stmt", section_path=["S2"]),
             _row(chunk_id="p2", kind="proof", section_path=["S2"]),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "resolved"
         assert [c["chunk_id"] for c in out["referenced_chunks"]] == ["p1"]
 
     def test_unlabeled_statement_with_no_proof_is_not_in_corpus(self) -> None:
         t = _FakeTable([_row(chunk_id="s", kind="stmt", section_path=["S1"])])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "not-in-corpus"
 
     def test_empty_section_path_abstains(self) -> None:
@@ -288,7 +298,7 @@ class TestSectionScopeFallback:
             _row(chunk_id="s", kind="stmt", section_path=[]),
             _row(chunk_id="p", kind="proof", section_path=[]),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "ambiguous"
 
     def test_labeled_rows_never_pollute_the_unlabeled_scope(self) -> None:
@@ -306,7 +316,7 @@ class TestSectionScopeFallback:
                 theorem_label="L9",
             ),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "resolved"
         assert [c["chunk_id"] for c in out["referenced_chunks"]] == ["p-unlab"]
 
@@ -319,7 +329,7 @@ class TestSectionScopeFallback:
 class TestAbstentionOutcomes:
     def test_labeled_theorem_without_proof_reports_not_in_corpus(self) -> None:
         t = _FakeTable([_row(chunk_id="s", kind="stmt", theorem_label="L1")])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "not-in-corpus"
         assert out["linkage"]["match_basis"] == "theorem_label"
         assert out["referenced_chunks"] == []
@@ -331,7 +341,7 @@ class TestAbstentionOutcomes:
         """'We do not pair this kind' is a different claim from 'we
         looked and found nothing' — §5a keeps them distinct."""
         t = _FakeTable([_row(chunk_id="c", kind=kind, theorem_label="L1")])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert out["linkage"]["outcome"] == "unsupported-by-provider"
         assert out["linkage"]["direction"] is None
 
@@ -345,7 +355,7 @@ class TestAbstentionOutcomes:
             _FakeTable([_row(chunk_id="c", kind="stmt", section_path=[])]),
         ]
         for t in cases:
-            assert resolve_referenced(t, t.rows[0])["linkage"]["outcome"] in allowed
+            assert _resolve(t, t.rows[0])["linkage"]["outcome"] in allowed
 
 
 # ===========================================================================
@@ -374,7 +384,7 @@ class TestGuards:
             _row(chunk_id="s", kind="stmt", theorem_label="O'Brien"),
             _row(chunk_id="p", kind="proof", theorem_label="O'Brien"),
         ])
-        out = resolve_referenced(t, t.rows[0])
+        out = _resolve(t, t.rows[0])
         assert any("O''Brien" in q for q in t.queries), t.queries
         assert out["linkage"]["outcome"] == "resolved"
 
@@ -386,7 +396,7 @@ class TestGuards:
                 body_text="x" * (REF_BODY_MAX_CHARS + 500),
             ),
         ])
-        ref = resolve_referenced(t, t.rows[0])["referenced_chunks"][0]
+        ref = _resolve(t, t.rows[0])["referenced_chunks"][0]
         assert len(ref["body_text"]) == REF_BODY_MAX_CHARS
         assert ref["body_truncated"] is True
 
@@ -397,7 +407,7 @@ class TestGuards:
             for i in range(MAX_REFERENCED + 20)
         ]
         t = _FakeTable(rows)
-        out = resolve_referenced(t, rows[0])
+        out = _resolve(t, rows[0])
         assert len(out["referenced_chunks"]) == MAX_REFERENCED
 
     def test_truncated_section_scan_abstains(self) -> None:
@@ -409,7 +419,7 @@ class TestGuards:
             for i in range(MAX_SECTION_SCAN_ROWS + 5)
         ]
         t = _FakeTable(rows)
-        out = resolve_referenced(t, rows[0])
+        out = _resolve(t, rows[0])
         assert out["linkage"]["outcome"] == "ambiguous"
 
 
