@@ -288,6 +288,21 @@ def compute_chunk_id(paper_id: str, body_text: str, *, position: str = "") -> st
     return f"arxiv:{paper_id}:{digest}"
 
 
+def normalized_text_hash(body_text: str) -> str:
+    """``sha256(NFC(whitespace-collapsed body_text))``: the ``txt`` key of
+    ``source_span``, by which a citation finds its passage again.
+
+    A pure function of the stored text, so a reader can compute it for a
+    row whose span is not recorded and get the value the backfill would
+    write. The collapse mirrors the chunker's own ``" ".join(split())``;
+    the NFC step is :func:`compute_chunk_id`'s, so the hash does not change
+    when a parser emits NFD bytes.
+    """
+    collapsed = " ".join(body_text.split())
+    normalized = unicodedata.normalize("NFC", collapsed)
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
 def compute_textbook_chunk_id(
     slug: str, preamble_text: str, body_text: str
 ) -> str:
